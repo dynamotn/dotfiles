@@ -1092,6 +1092,14 @@ registry:
         - https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/c6ca6c41c839b68319ffc08430b99ab768debc32/skills/disciplines/game-ai
         - https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/c6ca6c41c839b68319ffc08430b99ab768debc32/skills/disciplines/level-design
         - https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/c6ca6c41c839b68319ffc08430b99ab768debc32/skills/disciplines/save-systems
+    # Engine-neutral studio roles from Claude Code Game Studios (MIT). Its
+    # skills need that template's own scripts and project.yaml, so only the
+    # agents come over; its document templates live in the game-docs skill.
+    gamestudio:
+      subagents:
+{{- range list "game-designer" "systems-designer" "economy-designer" "level-designer" "narrative-director" "writer" "ai-programmer" "gameplay-programmer" "performance-analyst" "qa-lead" "ux-designer" "accessibility-specialist" "localization-lead" }}
+        - https://github.com/donchitos/claude-code-game-studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/agents/{{ . }}.md
+{{- end }}
     godot:
       skills:
         - https://github.com/wshobson/agents/tree/91ff75307f5668916f3eb77d5ba556266c961376/plugins/game-development/skills/godot-gdscript-patterns
