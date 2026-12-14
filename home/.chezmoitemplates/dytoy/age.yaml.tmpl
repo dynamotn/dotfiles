@@ -38,7 +38,7 @@ method: binary
       "arm" "0ceba62c92701b30b3336abf064714c1a6ea5fa0c75ee367ce36d4f9c0f8e6ce" }}
 github:
   repo: FiloSottile/age
-  version: v1.3.2
+  version: v1.4.0
   release_asset: age-%v-{{ .chezmoi.os }}-{{ .chezmoi.arch }}.tar.gz
   {{- with index $digests .chezmoi.arch }}
   sha256: {{ . | quote }}

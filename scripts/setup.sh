@@ -55,7 +55,7 @@ PROMPT_MACHINE="What is this machine's name"
 # release whose archives were hashed, by OS and architecture. Renovate bumps
 # the version; scripts/pins.sh, run by the Pins workflow, then fails and
 # prints the digests to write.
-AGE_VERSION="v1.3.2"
+AGE_VERSION="v1.4.0"
 declare -A AGE_SHA256=(
   [linux_amd64]="cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10"
   [linux_arm64]="6b8dc4333c53a5a57c9e5834e3a48f92605d7154014cd07269ff3327db5d37f4"
