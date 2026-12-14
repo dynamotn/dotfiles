@@ -11,12 +11,39 @@
 {{- $device := printf "%s-%s" .place .kind }}
 {{- range $gitSecret.servers }}
 {{-   if and (regexMatch .regexDevices $device) (regexMatch .negativeRegexDevices $device | not) (eq $scope .scope) }}
+{{- /* With a tokenEntry, the file holds the command that asks dybw for
+       the token whenever mise loads it, not the token: an agent that reads
+       the file reads no secret. A locked vault gives an empty token rather
+       than breaking mise. No exec cache: mise keeps it unencrypted on disk.
+       Without one, the token is written as before. */}}
+{{-     $entry := dig "tokenEntry" "" . }}
+{{-     $profile := dig "tokenProfile" "" . }}
+{{-     $field := dig "tokenField" "" . }}
+{{-     $plain := dig "token" "" . }}
+{{-     if not (or $plain $entry) }}
+{{-       fail (printf "git.yaml: server %s has neither a token nor a tokenEntry" .name) }}
+{{-     end }}
+{{-     $token := $plain | quote }}
+{{-     if $entry }}
+{{-       if regexMatch "['\"`]" (printf "%s%s%s" $entry $profile $field) }}
+{{-         fail (printf "git.yaml: tokenEntry, tokenProfile and tokenField of %s must not hold a quote" .name) }}
+{{-       end }}
+{{-       $get := "dybw get" }}
+{{-       if $profile }}
+{{-         $get = printf "%s --profile '%s'" $get $profile }}
+{{-       end }}
+{{- /* The password unless a field is named: a custom field, `notes`... */}}
+{{-       if $field }}
+{{-         $get = printf "%s --field '%s'" $get $field }}
+{{-       end }}
+{{-       $token = printf "\"{{ exec(command=`%s '%s' 2>/dev/null || true`) }}\"" $get $entry }}
+{{-     end }}
 {{-     if eq .type "github" }}
-{{ .prefix | upper }}GITHUB_TOKEN = {{ .token | quote }}
+{{ .prefix | upper }}GITHUB_TOKEN = {{ $token }}
 {{ .prefix | upper }}GITHUB_HOST = {{ .https | quote }}
 {{-     end }}
 {{-     if eq .type "gitlab" }}
-{{ .prefix | upper }}GITLAB_TOKEN = {{ .token | quote }}
+{{ .prefix | upper }}GITLAB_TOKEN = {{ $token }}
 {{ .prefix | upper }}GITLAB_HOST = {{ .https | quote }}
 {{-     end }}
 {{-   end }}

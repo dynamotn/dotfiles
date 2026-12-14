@@ -203,6 +203,8 @@ policy:
       - "Edit(~/.config/chezmoi/*.key)"
       # Rendered logins outside the stores above. The mise files that export
       # tokens are not here: mise reads them for every shim in the sandbox.
+      # A git server given a tokenEntry in git.yaml leaves only the dybw
+      # command there, not its token (mise/env_git.toml.tmpl).
       - "Read(~/.config/rclone/**)"
       - "Read(~/.config/dynet/config.json)"
       - "Read(~/Working/enterprise/**/.docker*/**)"
