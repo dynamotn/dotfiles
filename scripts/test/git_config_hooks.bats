@@ -52,6 +52,17 @@ EOF
   refute_line --partial "Generated with"
 }
 
+@test "a hook ignores the LOG_* variables of the project it runs in" {
+  local msg="${BATS_TEST_TMPDIR}/msg"
+  printf 'x%.0s' {1..80} > "${msg}"
+
+  LOG_LEVEL=fatal LOG_FORMAT=json LOG_FILE="${BATS_TEST_TMPDIR}/app.log" \
+    run bash "${BATS_TEST_TMPDIR}/commit_message.sh" "${msg}"
+  assert_failure
+  refute_output --partial '{"'
+  refute [ -e "${BATS_TEST_TMPDIR}/app.log" ]
+}
+
 @test "strip_agent_credit leaves a clean message untouched" {
   local msg="${BATS_TEST_TMPDIR}/msg"
   printf 'fix: a bug\n\nThe why.\n' > "${msg}"
