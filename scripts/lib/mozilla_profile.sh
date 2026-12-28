@@ -244,8 +244,16 @@ function mozilla_profile::store_tree {
   local -a files=()
   # Sorted so that the files of one folder arrive together, and null separated
   # so that a space in a profile path cannot split one name into two. A folder
-  # `find` cannot fully read still hands over the files it did read.
-  mapfile -d '' -t files < <(command find "${root}" -type f "$@" -print0 | sort -z || true)
+  # `find` cannot fully read still hands over the files it did read, and counts
+  # as a failure at the end of the run.
+  local list
+  dybatpho::create_temp list ".lst"
+  if ! command find "${root}" -type f "$@" -print0 > "${list}"; then
+    dybatpho::warn "Cannot read all of ${root}"
+    MOZILLA_FAILED_STORES=$((MOZILLA_FAILED_STORES + 1))
+  fi
+  sort -z -o "${list}" "${list}"
+  mapfile -d '' -t files < "${list}"
   ((${#files[@]})) || return 0
 
   local file folder current=""
@@ -275,7 +283,12 @@ function mozilla_profile::run {
 
   # Copying a profile out from under a running application reads half written
   # databases, so this is where the tool stops.
-  if pgrep -f "${MOZILLA_PROCESS}" > /dev/null; then
+  # Only status 1 means that no process matched.
+  local running=0
+  pgrep -f "${MOZILLA_PROCESS}" > /dev/null || running=$?
+  ((running <= 1)) \
+    || dybatpho::die "Cannot tell whether ${MOZILLA_APP_NAME} is running, pgrep failed with ${running}"
+  if ((running == 0)); then
     dybatpho::die "${MOZILLA_APP_NAME} is running"
   elif dybatpho::is true "${REFRESH}"; then
     dybatpho::header "Refresh from scratch ${MOZILLA_APP_NAME} settings"

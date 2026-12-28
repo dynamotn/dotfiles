@@ -266,6 +266,24 @@ EOF
   assert_output --partial "chezmoi add --create $(printf '%q' "${root}/[Gmail].sbd/Sent Mail")"
 }
 
+@test "mozilla_profile::store_tree stores what it could read and counts the rest as failed" {
+  export DRY_RUN=true
+  local root="${BATS_TEST_TMPDIR}/storage"
+  mkdir -p "${root}"
+  cat > "${HOME}/.local/bin/find" << EOF
+#!/usr/bin/env bash
+printf '%s\\0' "${root}/a.sqlite"
+exit 1
+EOF
+  chmod +x "${HOME}/.local/bin/find"
+
+  mozilla_profile::store_tree personal "${root}" > "${BATS_TEST_TMPDIR}/out" 2>&1
+  assert_equal "${MOZILLA_FAILED_STORES}" 1
+  run cat "${BATS_TEST_TMPDIR}/out"
+  assert_output --partial "Cannot read all of ${root}"
+  assert_output --partial "-a create a.sqlite"
+}
+
 @test "mozilla_profile::store_tree walks past a folder that does not exist" {
   export DRY_RUN=true
 
@@ -289,6 +307,14 @@ EOF
   run mozilla_profile::run _never_called
   assert_failure
   assert_output --partial "testbird is running"
+}
+
+@test "mozilla_profile::run stops when pgrep cannot tell whether the application runs" {
+  fake_command pgrep 3
+
+  run mozilla_profile::run _never_called
+  assert_failure
+  assert_output --partial "Cannot tell whether testbird is running"
 }
 
 @test "mozilla_profile::run updates the dotfiles, or refreshes the live data" {
