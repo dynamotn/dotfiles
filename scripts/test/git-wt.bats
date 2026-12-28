@@ -75,6 +75,23 @@ function _refute_ran {
   refute [ -e "${BATS_TEST_TMPDIR}/elsewhere/two" ]
 }
 
+@test "git wt does not write through a link planted in the repository" {
+  local victim="${BATS_TEST_TMPDIR}/victim"
+  mkdir -p "${victim}" "${REPO}/.worktrees" "${REPO}/.git/logs/refs/heads"
+  ln -s "${victim}" "${REPO}/.worktrees/one"
+  run git -C "${REPO}" wt one < /dev/null
+  assert_failure
+  assert_output --partial " exists:"
+
+  printf 'mine\n' > "${victim}/rc"
+  ln -s "${victim}/rc" "${REPO}/.git/logs/refs/heads/modules"
+  run git -C "${REPO}" wt modules < /dev/null
+  assert_failure
+  assert_output --partial " link:"
+  run cat "${victim}/rc"
+  assert_output "mine"
+}
+
 @test "git wt works in a submodule" {
   git init -q -b main "${BATS_TEST_TMPDIR}/lib"
   git -C "${BATS_TEST_TMPDIR}/lib" -c user.name=tester -c user.email=tester@example.com \
