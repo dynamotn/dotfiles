@@ -22,28 +22,65 @@ setup() {
 
 @test "git wt is not taken over by the alias of a repository" {
   git -C "${REPO}" config alias.wt "!touch '${BATS_TEST_TMPDIR}/hijacked'"
-  run git -C "${REPO}" wt safe
+  run git -C "${REPO}" wt safe < /dev/null
   assert_success
   refute [ -e "${BATS_TEST_TMPDIR}/hijacked" ]
   assert [ -d "${REPO}/.worktrees/safe" ]
 }
 
-@test "git wt refuses a .git that leads to another directory unless a person agrees" {
-  mv "${REPO}/.git" "${BATS_TEST_TMPDIR}/planted"
-  mkdir -p "${BATS_TEST_TMPDIR}/planted/hooks"
-  printf '#!/bin/sh\ntouch "%s"\n' "${BATS_TEST_TMPDIR}/hijacked" \
-    > "${BATS_TEST_TMPDIR}/planted/hooks/post-checkout"
-  chmod +x "${BATS_TEST_TMPDIR}/planted/hooks/post-checkout"
+# Fails when a program the repository names has run.
+function _refute_ran {
+  refute [ -e "${BATS_TEST_TMPDIR}/ran" ]
+}
 
-  printf 'gitdir: %s\n' "${BATS_TEST_TMPDIR}/planted" > "${REPO}/.git"
+@test "git wt runs no hook of the repository" {
+  mkdir -p "${REPO}/.git/hooks"
+  printf '#!/bin/sh\ntouch "%s"\n' "${BATS_TEST_TMPDIR}/ran" > "${REPO}/.git/hooks/post-checkout"
+  chmod +x "${REPO}/.git/hooks/post-checkout"
   run git -C "${REPO}" wt one < /dev/null
-  assert_failure
-  assert_output --partial "is not a .git directory"
+  assert_success
+  _refute_ran
+}
 
-  rm "${REPO}/.git"
-  ln -s "${BATS_TEST_TMPDIR}/planted" "${REPO}/.git"
+@test "git wt stops at a setting of the repository that can run a program" {
+  local key
+  for key in filter.x.smudge filter.x.process core.fsmonitor hook.x.command submodule.x.update include.path; do
+    git -C "${REPO}" config "${key}" "touch '${BATS_TEST_TMPDIR}/ran'"
+    run git -C "${REPO}" wt "by-${key}" < /dev/null
+    assert_failure
+    assert_output --partial " ${key}"
+    git -C "${REPO}" config --unset "${key}"
+  done
+  # A setting of one worktree counts as well.
+  git -C "${REPO}" config extensions.worktreeConfig true
+  git -C "${REPO}" config --worktree core.fsmonitor "touch '${BATS_TEST_TMPDIR}/ran'"
+  run git -C "${REPO}" wt by-worktree < /dev/null
+  assert_failure
+  _refute_ran
+  refute [ -e "${REPO}/.worktrees" ]
+}
+
+@test "git wt stops when the worktree would land outside the checkout it runs in" {
+  mkdir "${BATS_TEST_TMPDIR}/project"
+  printf 'gitdir: %s\n' "${REPO}/.git" > "${BATS_TEST_TMPDIR}/project/.git"
+  run git -C "${BATS_TEST_TMPDIR}/project" wt one < /dev/null
+  assert_failure
+  assert_output --partial " checkout:"
+
+  mkdir "${BATS_TEST_TMPDIR}/elsewhere"
+  ln -s "${BATS_TEST_TMPDIR}/elsewhere" "${REPO}/.worktrees"
   run git -C "${REPO}" wt two < /dev/null
   assert_failure
-  refute [ -e "${BATS_TEST_TMPDIR}/hijacked" ]
-  refute [ -e "${REPO}/.worktrees" ]
+  assert_output --partial " link:"
+  refute [ -e "${BATS_TEST_TMPDIR}/elsewhere/two" ]
+}
+
+@test "git wt works in a submodule" {
+  git init -q -b main "${BATS_TEST_TMPDIR}/lib"
+  git -C "${BATS_TEST_TMPDIR}/lib" -c user.name=tester -c user.email=tester@example.com \
+    commit -q --allow-empty -m init
+  git -C "${REPO}" -c protocol.file.allow=always submodule add -q "${BATS_TEST_TMPDIR}/lib" lib
+  run git -C "${REPO}/lib" wt one < /dev/null
+  assert_success
+  assert [ -d "${REPO}/lib/.worktrees/one" ]
 }

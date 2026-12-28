@@ -5,28 +5,57 @@
 # worktrees. A command rather than an alias: git runs an external `git-wt`
 # before it looks up aliases, so the `alias.wt` of a repository cannot take
 # over the `git wt *` rule the agents may run unasked.
+#
+# Agents run it outside their sandbox, in a repository they may have written
+# themselves, so nothing the repository names may run: its hooks are off (the
+# global ones in the git config still run), and a person has to agree to any
+# setting of its own that is not known to be harmless, such as a filter.
+# shortcut: the settings are read before git uses them, so a process that
+# rewrites the config in between gets past; upgrade when git can ignore the
+# config of a repository.
 # @arg $1 string Name of the new branch
 set -euo pipefail
 
 branch="${1:?Usage: git wt <branch>}"
-unset GIT_DIR GIT_WORK_TREE
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
 common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
-# Agents may run this unasked and outside their sandbox, which only fences the
-# config and hooks of a real `.git`. A `.git` file or link to any other
-# directory could name planted ones, so a person has to agree to those; a
-# submodule keeps its own under `.git/modules` and is asked about as well.
-if [[ "${common_dir##*/}" != ".git" ]]; then
-  answer=""
-  if [[ -t 0 ]]; then
-    read -r -p "git wt: the hooks and config of ${common_dir} will run. Continue? [y/N] " answer || answer=""
-  fi
-  if [[ "${answer}" != [yY] ]]; then
-    printf 'git wt: %s is not a .git directory; run git worktree add yourself if you trust it\n' "${common_dir}" >&2
-    exit 1
-  fi
-fi
 # Inside `.git` there is no top level to ask for; the checkout is its parent.
 repo="$(git -C "${common_dir}" rev-parse --path-format=absolute --show-toplevel 2> /dev/null)" || repo=""
 [[ -n "${repo}" ]] || repo="$(dirname "${common_dir}")"
+
+doubts=""
+# A `.git` file or a core.worktree can point anywhere, a link too.
+cwd="$(pwd -P)"
+[[ "${cwd}/" == "${repo}/"* ]] || doubts+=" checkout:${repo}"
+[[ ! -L "${repo}/.worktrees" ]] || doubts+=" link:${repo}/.worktrees"
+settings="$(git -C "${repo}" config --list --includes --show-scope --name-only)"
+while IFS=$'\t' read -r scope name; do
+  [[ "${scope}" == "local" || "${scope}" == "worktree" ]] || continue
+  case "${name}" in
+    core.repositoryformatversion | core.filemode | core.bare | core.logallrefupdates) ;;
+    core.ignorecase | core.precomposeunicode | core.symlinks | core.worktree | core.hookspath) ;;
+    extensions.worktreeconfig | extensions.objectformat | extensions.refstorage) ;;
+    remote.*.url | remote.*.pushurl | remote.*.fetch | remote.*.glab-resolved-base | remote.*.gh-resolved) ;;
+    remote.pushdefault | branch.*.remote | branch.*.merge | branch.*.rebase) ;;
+    submodule.active | submodule.*.active | submodule.*.url | lfs.repositoryformatversion) ;;
+    # An alias cannot replace a builtin, and only builtins run here.
+    alias.*) ;;
+    user.name | user.email | user.signingkey | commit.gpgsign | gpg.*.allowedsignersfile) ;;
+    *) doubts+=" ${name}" ;;
+  esac
+done <<< "${settings}"
+
+if [[ -n "${doubts}" ]]; then
+  printf 'git wt: %s has settings that may run a program or write elsewhere:%s\n' "${repo}" "${doubts}" >&2
+  answer=""
+  if [[ -t 0 ]]; then
+    read -r -p "Continue? [y/N] " answer || answer=""
+  fi
+  if [[ "${answer}" != [yY] ]]; then
+    printf 'git wt: stopped; a person can run it in a terminal and agree\n' >&2
+    exit 1
+  fi
+fi
+
 mkdir -p "${repo}/.worktrees"
-git -C "${repo}" worktree add -b "${branch}" "${repo}/.worktrees/${branch//\//-}"
+git -C "${repo}" -c core.hooksPath=/dev/null worktree add -b "${branch}" "${repo}/.worktrees/${branch//\//-}"
