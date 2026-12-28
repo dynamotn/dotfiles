@@ -93,7 +93,10 @@ function _render_settings {
   _render_settings "${out}" || fail "render failed: $(< "${out}.err")"
   local rule
   for rule in 'Read(**/secrets/data/**)' 'Edit(**/secrets/data/**)' \
-    'Read(~/.ssh/**)' 'Read(*.age)' 'Bash(chezmoi-dycrypt:*)'; do
+    'Read(~/.ssh/**)' 'Read(*.age)' 'Bash(chezmoi-dycrypt:*)' \
+    'Edit(**/.env)' 'Edit(**/.envrc)' 'Edit(~/.ssh/**)' 'Edit(~/.aws/**)' 'Edit(~/.gnupg/**)' \
+    'Read(~/.git-credentials)' 'Read(~/.config/gh/hosts.yml)' 'Read(~/.config/sops/age/**)' \
+    'Bash(chezmoi decrypt:*)' 'Bash(chezmoi age decrypt:*)' 'Bash(sops decrypt *)'; do
     jq -e --arg r "${rule}" '.permissions.deny | index($r) != null' "${out}" > /dev/null \
       || fail "missing deny rule ${rule}"
   done

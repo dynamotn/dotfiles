@@ -236,6 +236,8 @@ policy:
       - "Bash(chezmoi apply:*)"
       - "Bash(chezmoi destroy:*)"
       - "Bash(chezmoi forget:*)"
+      # Prints a target decrypted when its source is encrypted, plain otherwise.
+      - "Bash(chezmoi cat:*)"
       # An agent driving a crew asks before it merges, drops, stops or
       # approves a task, even once the dyai MCP server is allowed as a whole.
       - "mcp__dyai__crew_merge"
@@ -250,14 +252,29 @@ policy:
       - "Read(**/.env)"
       - "Read(**/.env.*)"
       - "Read(**/.envrc)"
+      - "Edit(**/.env)"
+      - "Edit(**/.env.*)"
+      - "Edit(**/.envrc)"
       - "Read(~/.ssh/**)"
+      - "Edit(~/.ssh/**)"
       - "Read(~/.gnupg/**)"
+      - "Edit(~/.gnupg/**)"
       - "Read(~/.aws/**)"
+      - "Edit(~/.aws/**)"
       - "Read(~/.kube/**)"
       - "Read(~/.docker/config.json)"
       - "Read(~/.netrc)"
       - "Read(~/.password-store/**)"
       - "Read(~/.local/share/keyrings/**)"
+      # Not ~/.npmrc: it holds the `min-release-age` quarantine, which a
+      # sandboxed npm that cannot read the file would install without. A
+      # sandboxed gh fails once its hosts.yml exists, and has to ask to run
+      # outside; that file can hold its token in the clear.
+      - "Read(~/.git-credentials)"
+      - "Read(~/.config/gh/hosts.yml)"
+      - "Read(~/.pypirc)"
+      - "Read(~/.cargo/credentials.toml)"
+      - "Read(~/.config/sops/age/**)"
       # chezmoi's age identities: reading one decrypts every .age file.
       - "Read(~/.config/chezmoi/*.key)"
       - "Edit(~/.config/chezmoi/*.key)"
@@ -273,6 +290,8 @@ policy:
       - "Read(~/.config/dyai/node/**)"
       - "Edit(~/.config/dyai/node/**)"
       - "Bash(chezmoi-dycrypt:*)"
+      - "Bash(chezmoi decrypt:*)"
+      - "Bash(chezmoi age decrypt:*)"
       # The decrypting diff drivers load only through these; git runs unsandboxed.
       - "Bash(git sdiff*)"
       - "Bash(rtk git sdiff*)"
@@ -286,6 +305,7 @@ policy:
       - "Bash(age --decrypt *)"
       - "Bash(sops -d *)"
       - "Bash(sops --decrypt *)"
+      - "Bash(sops decrypt *)"
       - "Bash(gpg -d *)"
       - "Bash(gpg --decrypt *)"
       - "Bash(pass show *)"
