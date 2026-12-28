@@ -103,6 +103,14 @@ function _refute_ran {
   refute [ -e "${REPO}/.worktrees" ]
 }
 
+@test "git wt prints no control character a repository put in a name" {
+  git -C "${REPO}" config $'filter.a\e[2Kb.smudge' cat
+  run git -C "${REPO}" wt one < /dev/null
+  assert_failure
+  assert_output --partial "filter.a?[2Kb.smudge"
+  refute_output --partial $'\e'
+}
+
 @test "git wt works in a submodule" {
   git init -q -b main "${BATS_TEST_TMPDIR}/lib"
   git -C "${BATS_TEST_TMPDIR}/lib" -c user.name=tester -c user.email=tester@example.com \
