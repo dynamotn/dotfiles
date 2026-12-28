@@ -51,6 +51,13 @@ function _refute_ran {
     assert_output --partial " ${key}"
     git -C "${REPO}" config --unset "${key}"
   done
+  # It can move the refs, and the links in them, out of the repository.
+  git -C "${REPO}" config core.repositoryFormatVersion 1
+  git -C "${REPO}" config extensions.refStorage files
+  run git -C "${REPO}" wt by-storage < /dev/null
+  assert_failure
+  assert_output --partial " extensions.refstorage"
+  git -C "${REPO}" config --unset extensions.refStorage
   # A setting of one worktree counts as well.
   git -C "${REPO}" config extensions.worktreeConfig true
   git -C "${REPO}" config --worktree core.fsmonitor "touch '${BATS_TEST_TMPDIR}/ran'"
@@ -86,6 +93,13 @@ function _refute_ran {
   printf 'mine\n' > "${victim}/rc"
   ln -s "${victim}/rc" "${REPO}/.git/logs/refs/heads/modules"
   run git -C "${REPO}" wt modules < /dev/null
+  assert_failure
+  assert_output --partial " link:"
+  rm "${REPO}/.git/logs/refs/heads/modules"
+  # Named as the submodules of a worktree are.
+  mkdir -p "${REPO}/.git/logs/refs/heads/worktrees/x"
+  ln -s "${victim}/rc" "${REPO}/.git/logs/refs/heads/worktrees/x/modules"
+  run git -C "${REPO}" wt worktrees/x/modules < /dev/null
   assert_failure
   assert_output --partial " link:"
   run cat "${victim}/rc"

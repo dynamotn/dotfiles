@@ -36,7 +36,10 @@ used_dir="$(git -C "${repo}" rev-parse --path-format=absolute --git-common-dir 2
 # git appends to its logs and writes its refs through a link as well.
 for dir in refs logs worktrees reftable; do
   [[ -e "${common_dir}/${dir}" || -L "${common_dir}/${dir}" ]] || continue
-  links="$(command find "${common_dir}/${dir}" -path "${common_dir}/worktrees/*/modules" -prune -o -type l -print)"
+  # Of the other worktrees git writes nothing, and their submodules are large.
+  depth=()
+  [[ "${dir}" != "worktrees" ]] || depth=(-maxdepth 1)
+  links="$(command find "${common_dir}/${dir}" ${depth[@]+"${depth[@]}"} -type l -print)"
   [[ -z "${links}" ]] || doubts+=" link:${links//$'\n'/ link:}"
 done
 settings="$(git -C "${repo}" config --list --includes --show-scope --name-only)"
@@ -45,7 +48,7 @@ while IFS=$'\t' read -r scope name; do
   case "${name}" in
     core.repositoryformatversion | core.filemode | core.bare | core.logallrefupdates) ;;
     core.ignorecase | core.precomposeunicode | core.symlinks | core.worktree | core.hookspath) ;;
-    extensions.worktreeconfig | extensions.objectformat | extensions.refstorage) ;;
+    extensions.worktreeconfig | extensions.objectformat) ;;
     remote.*.url | remote.*.pushurl | remote.*.fetch | remote.*.glab-resolved-base | remote.*.gh-resolved) ;;
     remote.pushdefault | branch.*.remote | branch.*.merge | branch.*.rebase) ;;
     submodule.active | submodule.*.active | submodule.*.url | lfs.repositoryformatversion) ;;
