@@ -4,7 +4,13 @@
        the same partials split between CLAUDE.md.tmpl and ~/.claude/rules/,
        so a new partial also gets a rule file there (claude_rules.bats
        fails until it does). A wrapper that passes the key aiShellScriptsSkill
-       gets a pointer to the shell-scripts skill instead of that section. */ -}}
+       gets a pointer to the shell-scripts skill instead of that section.
+       A wrapper that passes aiHalf ("first" or "second") gets only that half,
+       split before Git conventions: Antigravity cuts a rule file at 24,000
+       bytes, so ~/.gemini holds the text in two files (gemini_rules.bats). */ -}}
+{{- $first := ne (get . "aiHalf" | default "") "second" -}}
+{{- $second := ne (get . "aiHalf" | default "") "first" -}}
+{{- if $first }}
 {{- template "ai/credentials.md.tmpl" . }}
 
 {{ template "ai/destructive-commands.md.tmpl" . }}
@@ -21,8 +27,12 @@
 {{ template "ai/tool-preferences.md.tmpl" . }}
 
 {{ template "ai/chezmoi.md.tmpl" . }}
+{{- end }}
+{{- if and $first $second }}
 
-{{ template "ai/git-conventions.md.tmpl" . }}
+{{ end }}
+{{- if $second }}
+{{- template "ai/git-conventions.md.tmpl" . }}
 
 {{ template "ai/diff-review.md.tmpl" . }}
 
@@ -33,3 +43,4 @@
 {{ template "ai/second-brain.md.tmpl" . }}
 
 {{ template "ai/language.md.tmpl" . -}}
+{{- end -}}

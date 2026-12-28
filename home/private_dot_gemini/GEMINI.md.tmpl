@@ -1,1 +1,2 @@
-{{- template "ai/all.md.tmpl" . -}}
+{{- /* Second half of the machine-wide instructions; see AGENTS.md.tmpl. */ -}}
+{{- template "ai/all.md.tmpl" (merge (dict "aiHalf" "second") .) -}}

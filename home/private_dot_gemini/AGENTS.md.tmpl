@@ -1,0 +1,6 @@
+{{- /* First half of the machine-wide instructions for Gemini CLI and
+       Antigravity; GEMINI.md.tmpl holds the second. Antigravity cuts every
+       rule file at 24,000 bytes and the whole text is longer. Both tools read
+       ~/.gemini/AGENTS.md and ~/.gemini/GEMINI.md and add them up (Gemini CLI
+       through context.fileName, AGENTS.md first), so no import is needed. */ -}}
+{{- template "ai/all.md.tmpl" (merge (dict "aiHalf" "first") .) -}}
