@@ -142,6 +142,23 @@ function run_resolve {
   refute [ -f "$(data_file secret.yaml)" ]
 }
 
+@test "dycrypt::encrypt keeps the plaintext when age fails, even inside a condition" {
+  write_data_file secret.yaml "token: hunter2"
+  printf '#!/usr/bin/env bash\nexit 1\n' > "${HOME}/.local/bin/age"
+  chmod +x "${HOME}/.local/bin/age"
+  # As chezmoi-dycrypt calls it, which switches `set -e` off.
+  function _encrypt_tested {
+    if ! (dycrypt::encrypt test "$(data_file secret.yaml)" "$(data_file secret.yaml.age)" true true); then
+      return 3
+    fi
+  }
+
+  run _encrypt_tested
+  assert_failure 3
+  assert_output --partial "it is left in place"
+  assert [ -f "$(data_file secret.yaml)" ]
+}
+
 @test "dycrypt::encrypt in a dry run touches nothing" {
   export DRY_RUN=true
   write_data_file secret.yaml "token: hunter2"

@@ -164,7 +164,10 @@ function dycrypt::encrypt {
   else
     dybatpho::info "Encrypt ${plain} to ${cipher}"
     dycrypt::ensure_parent "${cipher}"
-    dybatpho::dry_run age -e -a -i "${key}" -o "${cipher}" "${plain}"
+    # Checked by hand: `set -e` is off when a caller tests this function, and
+    # going on would remove a plaintext that has no ciphertext.
+    dybatpho::dry_run age -e -a -i "${key}" -o "${cipher}" "${plain}" \
+      || dybatpho::die "Cannot encrypt ${plain}, it is left in place"
   fi
 
   if dybatpho::is true "${remove}"; then
