@@ -178,8 +178,6 @@
   "model": "sonnet",
   "permissions": {
     "allow": [
-      "Bash(git wt *)",
-      "Bash(rtk git wt *)",
       "Bash(git rev-parse *)",
       "Bash(rtk git rev-parse *)",
       "Bash(git merge-base *)",
@@ -229,6 +227,8 @@
       "Bash(rtk git branch --show-current)"
     ],
     "ask": [
+      "Bash(git wt *)",
+      "Bash(rtk git wt *)",
       "Bash(git push)",
       "Bash(git push:*)",
       "Bash(rtk git push)",

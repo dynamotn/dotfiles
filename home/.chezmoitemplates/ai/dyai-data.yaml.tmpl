@@ -110,14 +110,7 @@ policy:
   # PreToolUse hook rewrites some git commands to `rtk git ...` before they are
   # matched, so every git rule is listed in both spellings.
   permissions:
-    # Creating a worktree cannot run sandboxed: checkout writes the .age
-    # files, secrets/ and .gitmodules the sandbox fences off. Only the alias
-    # is allowed: it takes one branch name and always lands in .worktrees/,
-    # while a raw `git worktree add .worktrees/*` would also match `..` and
-    # extra flags such as -B.
     allow:
-      - "Bash(git wt *)"
-      - "Bash(rtk git wt *)"
       # No blanket read-only git, chezmoi, dyai or mise rule on purpose: those
       # tools run outside the sandbox, and a sandboxed agent can plant what
       # makes them act (a textconv in .git/config, a chezmoi template, a
@@ -167,6 +160,12 @@ policy:
       - "mcp__claude_ai_Gitlab_Brain__get_work_item"
       - "mcp__claude_ai_Gitlab_Brain__list_work_items"
     ask:
+      # Creating a worktree cannot run sandboxed: checkout writes the .age
+      # files, secrets/ and .gitmodules the sandbox fences off. It asks, as a
+      # repository the agent wrote itself can still make git reach the network
+      # or change its config between the checks of git-wt and their use.
+      - "Bash(git wt *)"
+      - "Bash(rtk git wt *)"
       - "Bash(git push)"
       - "Bash(git push:*)"
       - "Bash(rtk git push)"

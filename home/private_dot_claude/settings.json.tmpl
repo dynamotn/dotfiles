@@ -348,7 +348,7 @@
   three are plain sources that `mode: symlink` links into the home, where
   fish, opencode and Copilot run them with no apply in between. git's own
   config and hooks close the list: git runs outside the sandbox, and a
-  `git wt` the agents may run unasked would run a hook planted there.
+  git command the user approves would run a hook planted there.
 */ -}}
 {{- $denyWrite := concat $static.sandbox.filesystem.denyWrite (list
       (joinPath $wt "scripts/lib")

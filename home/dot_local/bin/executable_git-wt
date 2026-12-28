@@ -4,12 +4,13 @@
 # @description `git wt <branch>`, from the main checkout or any of its
 # worktrees. A command rather than an alias: git runs an external `git-wt`
 # before it looks up aliases, so the `alias.wt` of a repository cannot take
-# over the `git wt *` rule the agents may run unasked.
+# over the `git wt *` rule of the agents.
 #
-# Agents run it outside their sandbox, in a repository they may have written
-# themselves, so nothing the repository names may run: its hooks are off (the
-# global ones in the git config still run), and a person has to agree to any
-# setting of its own that is not known to be harmless, such as a filter.
+# Agents run it outside their sandbox once the user approves it, in a
+# repository they may have written themselves, so nothing the repository names
+# may run: its hooks are off (the global ones in the git config still run), and
+# a person has to agree to any setting of its own that is not known to be
+# harmless, such as a filter.
 # shortcut: the settings are read before git uses them, so a process that
 # rewrites the config in between gets past; upgrade when git can ignore the
 # config of a repository.
