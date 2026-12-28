@@ -30,8 +30,11 @@ cwd="$(pwd -P)"
 [[ ! -L "${repo}/.worktrees" ]] || doubts+=" link:${repo}/.worktrees"
 target="${repo}/.worktrees/${branch//\//-}"
 [[ ! -e "${target}" && ! -L "${target}" ]] || doubts+=" exists:${target}"
+# With a core.worktree, git may find another repository there than the one checked here.
+used_dir="$(git -C "${repo}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null)" || used_dir="none"
+[[ "${used_dir}" == "${common_dir}" ]] || doubts+=" git-dir:${used_dir}"
 # git appends to its logs and writes its refs through a link as well.
-for dir in refs logs worktrees; do
+for dir in refs logs worktrees reftable; do
   [[ -e "${common_dir}/${dir}" || -L "${common_dir}/${dir}" ]] || continue
   links="$(command find "${common_dir}/${dir}" -path "${common_dir}/worktrees/*/modules" -prune -o -type l -print)"
   [[ -z "${links}" ]] || doubts+=" link:${links//$'\n'/ link:}"

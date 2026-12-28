@@ -92,6 +92,17 @@ function _refute_ran {
   assert_output "mine"
 }
 
+@test "git wt stops when core.worktree leads to another repository" {
+  mkdir -p "${REPO}/inner"
+  git init -q "${BATS_TEST_TMPDIR}/decoy"
+  git -C "${BATS_TEST_TMPDIR}/decoy" config core.worktree "${REPO}"
+  printf 'gitdir: %s\n' "${BATS_TEST_TMPDIR}/decoy/.git" > "${REPO}/inner/.git"
+  run git -C "${REPO}/inner" wt one < /dev/null
+  assert_failure
+  assert_output --partial " git-dir:"
+  refute [ -e "${REPO}/.worktrees" ]
+}
+
 @test "git wt works in a submodule" {
   git init -q -b main "${BATS_TEST_TMPDIR}/lib"
   git -C "${BATS_TEST_TMPDIR}/lib" -c user.name=tester -c user.email=tester@example.com \
