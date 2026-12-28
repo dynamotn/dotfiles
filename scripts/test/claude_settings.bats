@@ -99,6 +99,21 @@ function _render_settings {
   done
 }
 
+@test "settings.json denies every double-star path rule on the whole disk too" {
+  _require_chezmoi
+  local out="${BATS_TEST_TMPDIR}/settings.json"
+  _render_settings "${out}" || fail "render failed: $(< "${out}.err")"
+  # In user settings a double-star rule covers only the start directory, so
+  # each one needs a // twin; the .age rule is listed as *.age, see below.
+  local missing
+  missing="$(jq -r '.permissions.deny as $d
+    | $d[] | select(test("^(Read|Edit)\\(\\*\\*/"))
+    | sub("\\(\\*\\*/"; "(//**/") | select(($d | index(.)) == null)' "${out}")"
+  [[ -z "${missing}" ]] || fail "no whole-disk twin: ${missing}"
+  jq -e '.permissions.deny | index("Read(//**/*.age)") != null' "${out}" > /dev/null \
+    || fail "missing deny rule Read(//**/*.age)"
+}
+
 @test "settings.json keeps the .age deny from exploding the sandbox profile" {
   _require_chezmoi
   local out="${BATS_TEST_TMPDIR}/settings.json"

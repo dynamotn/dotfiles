@@ -276,11 +276,23 @@
   with E2BIG and adds ~13s to startup. Claude gets the gitignore form
   `*.age` instead, which the Read tool matches at any depth without
   expansion, and the sandbox denies the directories that hold .age files.
-  shortcut: a .age file outside these directories is readable from Bash;
-  add its directory here when one appears.
+  shortcut: on Linux a .age file outside these directories is readable from
+  Bash (Seatbelt on macOS honours the whole-disk twin below); add its
+  directory here when one appears.
+  In user settings a rule without a leading `//` or `~/` is anchored at the
+  directory Claude started in (and the added ones), so the file tools could
+  still read a .env or .age of another project. Each Read or Edit rule that
+  starts with a double star therefore gets a twin starting with `//` and
+  the same double star, which covers the whole disk.
+  The twin is added, never swapped in: the Linux sandbox drops a denyRead
+  entry with a leading wildcard (so it expands nothing either), and only the
+  relative form still fences sandboxed commands there.
 */ -}}
 {{- $deny := list -}}
-{{- range $d.policy.permissions.deny }}{{ $deny = append $deny (eq . "Read(**/*.age)" | ternary "Read(*.age)" .) }}{{ end -}}
+{{- range $d.policy.permissions.deny }}
+{{-   $deny = append $deny (eq . "Read(**/*.age)" | ternary "Read(*.age)" .) }}
+{{-   if regexMatch "^(Read|Edit)\\(\\*\\*/" . }}{{ $deny = append $deny (replace "(**/" "(//**/" .) }}{{ end }}
+{{- end -}}
 {{- $perms := deepCopy $d.policy.permissions -}}
 {{- $_ := set $perms "deny" $deny -}}
 {{- /*
