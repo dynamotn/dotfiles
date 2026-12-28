@@ -11,6 +11,20 @@ set -euo pipefail
 branch="${1:?Usage: git wt <branch>}"
 unset GIT_DIR GIT_WORK_TREE
 common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+# Agents may run this unasked and outside their sandbox, which only fences the
+# config and hooks of a real `.git`. A `.git` file or link to any other
+# directory could name planted ones, so a person has to agree to those; a
+# submodule keeps its own under `.git/modules` and is asked about as well.
+if [[ "${common_dir##*/}" != ".git" ]]; then
+  answer=""
+  if [[ -t 0 ]]; then
+    read -r -p "git wt: the hooks and config of ${common_dir} will run. Continue? [y/N] " answer || answer=""
+  fi
+  if [[ "${answer}" != [yY] ]]; then
+    printf 'git wt: %s is not a .git directory; run git worktree add yourself if you trust it\n' "${common_dir}" >&2
+    exit 1
+  fi
+fi
 # Inside `.git` there is no top level to ask for; the checkout is its parent.
 repo="$(git -C "${common_dir}" rev-parse --path-format=absolute --show-toplevel 2> /dev/null)" || repo=""
 [[ -n "${repo}" ]] || repo="$(dirname "${common_dir}")"

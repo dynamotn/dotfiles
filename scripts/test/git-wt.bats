@@ -27,3 +27,23 @@ setup() {
   refute [ -e "${BATS_TEST_TMPDIR}/hijacked" ]
   assert [ -d "${REPO}/.worktrees/safe" ]
 }
+
+@test "git wt refuses a .git that leads to another directory unless a person agrees" {
+  mv "${REPO}/.git" "${BATS_TEST_TMPDIR}/planted"
+  mkdir -p "${BATS_TEST_TMPDIR}/planted/hooks"
+  printf '#!/bin/sh\ntouch "%s"\n' "${BATS_TEST_TMPDIR}/hijacked" \
+    > "${BATS_TEST_TMPDIR}/planted/hooks/post-checkout"
+  chmod +x "${BATS_TEST_TMPDIR}/planted/hooks/post-checkout"
+
+  printf 'gitdir: %s\n' "${BATS_TEST_TMPDIR}/planted" > "${REPO}/.git"
+  run git -C "${REPO}" wt one < /dev/null
+  assert_failure
+  assert_output --partial "is not a .git directory"
+
+  rm "${REPO}/.git"
+  ln -s "${BATS_TEST_TMPDIR}/planted" "${REPO}/.git"
+  run git -C "${REPO}" wt two < /dev/null
+  assert_failure
+  refute [ -e "${BATS_TEST_TMPDIR}/hijacked" ]
+  refute [ -e "${REPO}/.worktrees" ]
+}
