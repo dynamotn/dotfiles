@@ -8,13 +8,14 @@ setup() {
 @test "pins::list finds every pin of the repository, each with a digest" {
   run pins::list "${DOTFILES_DIR}"
   assert_success
-  # Ten in setup.sh, three in age.yaml.tmpl, the tridactyl installer, and
-  # every external fetched at a commit.
+  # Ten in setup.sh, three in age.yaml.tmpl, seven in bandwhich.yaml.tmpl,
+  # the tridactyl installer, and
+  # every external fetched at a commit or a release tag.
   local externals
-  externals="$(grep -chE 'raw\.githubusercontent\.com/[^/]+/[^/]+/[0-9a-f]{40}/' \
+  externals="$(grep -chE 'raw\.githubusercontent\.com/[^/]+/[^/]+/[0-9a-f]{40}/|url: .*/releases/download/[^{]+$' \
     "${DOTFILES_DIR}"/home/.chezmoiexternals/*.tmpl | awk '{ n += $1 } END { print n }')"
   ((externals > 0)) || fail "no external pinned at a commit"
-  assert_equal "${#lines[@]}" "$((14 + externals))"
+  assert_equal "${#lines[@]}" "$((21 + externals))"
   local file key url digest
   while IFS=$'\t' read -r file key url digest; do
     [[ "${url}" == https://* ]] || fail "${file} ${key}: no URL"

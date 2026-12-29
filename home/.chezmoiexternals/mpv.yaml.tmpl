@@ -1,20 +1,23 @@
 {{- if and (ne .guiServer "0") .hasSound }}
 .config/mpv/fonts:
   type: archive
-  url: https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
-  refreshPeriod: 168h
+  url: 'https://github.com/tomasklaen/uosc/releases/download/5.13.0/uosc.zip'
+  checksum:
+    sha256: "4be9da3289285300fa374496c3f1bfd7bb20ac08e890d25bd5a06b28eebe4882"
   stripComponents: 1
   include:
     - fonts/**
 .config/mpv/scripts/uosc:
   type: archive
-  url: https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
-  refreshPeriod: 168h
+  url: 'https://github.com/tomasklaen/uosc/releases/download/5.13.0/uosc.zip'
+  checksum:
+    sha256: "4be9da3289285300fa374496c3f1bfd7bb20ac08e890d25bd5a06b28eebe4882"
   stripComponents: 2
   include:
     - scripts/uosc/**
 .config/mpv/scripts/thumbfast.lua:
   type: file
-  url: https://raw.githubusercontent.com/po5/thumbfast/refs/heads/master/thumbfast.lua
-  refreshPeriod: 168h
+  url: 'https://raw.githubusercontent.com/po5/thumbfast/330d25ff55c749046051370a2afe5cd045e8f9fe/thumbfast.lua'
+  checksum:
+    sha256: "ff7ce48f324044af84d3e351bdba3b26507260d0057368e532175db142b99d99"
 {{- end }}

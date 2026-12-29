@@ -1,7 +1,60 @@
-{{- $officialPlugins := list "argocd" "flux" "helm-values" "helm-default-values" "helm-diff" "job-suspend" "keda-toggle" "ai-incident-investigation" "node-root-shell" "openssl" "resource-recommendations" "watch-events" }}
-{{- range $officialPlugins }}
-.config/k9s/plugins/{{ . }}.yaml:
+.config/k9s/plugins/argocd.yaml:
   type: file
-  url: 'https://raw.githubusercontent.com/derailed/k9s/refs/heads/master/plugins/{{ . }}.yaml'
-  refreshPeriod: 168h
-{{- end }}
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/argocd.yaml'
+  checksum:
+    sha256: "ef52c9c675c274c71b0d71989911fe36366cabcfe86523ebf7e83f0fbac8858f"
+.config/k9s/plugins/flux.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/flux.yaml'
+  checksum:
+    sha256: "3c95ced727d0485203776acf29ad0c9acaa5194f37111ab6e9c7d519e058a383"
+.config/k9s/plugins/helm-values.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/helm-values.yaml'
+  checksum:
+    sha256: "9e533c2e7c08168eb852ae2f8979c7744a9104062c195bf659fb9e54c345a71e"
+.config/k9s/plugins/helm-default-values.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/helm-default-values.yaml'
+  checksum:
+    sha256: "435587d61a401e6da02731c45bcf62e7eeaccef07bd8378709809094add17c15"
+.config/k9s/plugins/helm-diff.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/helm-diff.yaml'
+  checksum:
+    sha256: "6af5eb8cb05fd6aba7ab9c540ff80551d398d905d892c944f0b145f1c9f72fa4"
+.config/k9s/plugins/job-suspend.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/job-suspend.yaml'
+  checksum:
+    sha256: "8f70bc5d83b73d093e4aa542d04db2a9f1583441d268a25af48640bccc222825"
+.config/k9s/plugins/keda-toggle.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/keda-toggle.yaml'
+  checksum:
+    sha256: "97519f28b94981e133a5bf2ed9ded91b719e3371a3e3c864c5fd09faa689495e"
+.config/k9s/plugins/ai-incident-investigation.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/ai-incident-investigation.yaml'
+  checksum:
+    sha256: "b3b772e22bd45d4d965d39619f142fb135ac0254937bff9d555ccd346cc79419"
+.config/k9s/plugins/node-root-shell.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/node-root-shell.yaml'
+  checksum:
+    sha256: "6308482f9b4e0f7b041ff29b4ede248e1c9727d368d44874c2494d4c986b7de2"
+.config/k9s/plugins/openssl.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/openssl.yaml'
+  checksum:
+    sha256: "c20e14c6cc6b6abff5f74cfadd279ed114933d3c24f261d4fa7dab6f9ad09bd6"
+.config/k9s/plugins/resource-recommendations.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/resource-recommendations.yaml'
+  checksum:
+    sha256: "83448b5b278d7a5c71e6341497b3bd5058b3e357308e2ad9a1b5edc3142e559f"
+.config/k9s/plugins/watch-events.yaml:
+  type: file
+  url: 'https://raw.githubusercontent.com/derailed/k9s/0ec2c3227ba4c32d8853bb6fe2cfbe4f09897b3a/plugins/watch-events.yaml'
+  checksum:
+    sha256: "d9088b47869a6d61e701002af6e9b37b9c72aa592e7d9d999318cf73d5f4adeb"

@@ -7,8 +7,19 @@ order: 60
 */ -}}
 name: bandwhich
 method: binary
+{{- /* Its releases publish no checksum file, and it gets capabilities below: one
+       release, whose archives were hashed. scripts/pins.sh checks them. */}}
+{{- $digests := dict
+      "x86_64-unknown-linux-gnu" "0de12665fcd1ecafbed84c372fb8edc568bb9eaffee95f53710b8c0b4c687637"
+      "aarch64-unknown-linux-gnu" "46311a6e2652fc3fc386c1186baa6b986e925c686237434445b656112358ce4d"
+      "x86_64-unknown-linux-musl" "fec93e01c393cd3ef8aa168a675dffb8fa4841d5fd93390b5d14f238ae29e59c"
+      "aarch64-unknown-linux-musl" "6bbf084e5280a1a10833b8f466728ff428a7d637282c0487d6fcda0c4781357a"
+      "aarch64-linux-android" "b99214975ebb94a6c49dfc80de70f23f5e371bff2e63c4ba796d14ce665546fd"
+      "x86_64-apple-darwin" "d4c8f25b997c3f1ad807f251db1d3a0ac53cfcc4d98757d6932360316789ff29"
+      "aarch64-apple-darwin" "3b440e6a48c94c2ca7507d45f769d8e97fe9069bafa6f718b045a185addfad36" }}
 github:
   repo: imsnif/bandwhich
+  version: v0.23.1
   {{- $os := "" }}
   {{- if eq .chezmoi.os "darwin" }}
   {{-   $os = "apple-darwin" }}
@@ -20,6 +31,9 @@ github:
   {{- $arch := "" }}
   {{- $arch = includeTemplate "dytoy_lib/arch.tmpl" (dict "ctx" . "arm" "aarch64") }}
   release_asset: bandwhich-%v-{{ $arch }}-{{ $os }}.tar.gz
+  {{- with index $digests (printf "%s-%s" $arch $os) }}
+  sha256: {{ . | quote }}
+  {{- end }}
 archive:
   - path: bandwhich
 {{- if eq .chezmoi.os "linux" }}

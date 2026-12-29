@@ -48,14 +48,26 @@ function pins::list {
     url="https://github.com/FiloSottile/age/releases/download/${version}/age-${version}-linux-${key}.tar.gz"
     printf '%s\t%s\t%s\t%s\n' "${age}" "${key}" "${url}" "${digest}"
   done <<< "${digests}"
-  # The externals fetched at a commit with their checksum, the delta theme
+  # bandwhich.yaml.tmpl: one digest per target of the release.
+  local bandwhich="home/.chezmoitemplates/dytoy/bandwhich.yaml.tmpl"
+  if [[ -e "${root}/${bandwhich}" ]]; then
+    version="$(sed -n 's/^  version: \(v[0-9.]*\)$/\1/p' "${root}/${bandwhich}")"
+    digests="$(sed -n 's/^ *"\([a-z0-9_-]*\)" "\([0-9a-f]\{64\}\)".*$/\1 \2/p' "${root}/${bandwhich}")"
+    while read -r key digest; do
+      [[ -n "${key}" ]] || continue
+      url="https://github.com/imsnif/bandwhich/releases/download/${version}/bandwhich-${version}-${key}.tar.gz"
+      printf '%s\t%s\t%s\t%s\n' "${bandwhich}" "${key}" "${url}" "${digest}"
+    done <<< "${digests}"
+  fi
+  # The externals fetched at a commit or a release tag with their checksum, the delta theme
   # among them: each target, then its url, then its sha256.
   local external
   for external in "${root}"/home/.chezmoiexternals/*.tmpl; do
     [[ -e "${external}" ]] || continue
     awk -v file="${external#"${root}/"}" '
       /^[^ ].*:$/ && !/^\{\{-/ { key = $0; sub(/:$/, "", key); url = ""; next }
-      /^  url: .*raw\.githubusercontent\.com\/[^\/]+\/[^\/]+\/[0-9a-f]{40}\// {
+      /^  url: .*raw\.githubusercontent\.com\/[^\/]+\/[^\/]+\/[0-9a-f]{40}\// ||
+        /^  url: .*github\.com\/[^\/{]+\/[^\/{]+\/releases\/download\/[^{]+$/ {
         url = $0; sub(/^  url: /, "", url); gsub(/[\047"]/, "", url); next
       }
       url && /^ +sha256: / {

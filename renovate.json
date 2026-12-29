@@ -116,11 +116,33 @@
         "/^home/\\.chezmoiexternals/[^/]+\\.tmpl$/"
       ],
       "matchStrings": [
-        "https://raw\\.githubusercontent\\.com/(?<depName>GeorgeFilipkin/pulsemixer|alexanderepstein/Bash-Snippets|aminomancer/uc\\.css\\.js|apankrat/now\\.sh|arzzen/git-quick-stats|pipeseroni/pipes\\.sh|sdushantha/tmpmail)/(?<currentDigest>[0-9a-f]{40})/"
+        "https://raw\\.githubusercontent\\.com/(?<depName>GeorgeFilipkin/pulsemixer|alexanderepstein/Bash-Snippets|aminomancer/uc\\.css\\.js|apankrat/now\\.sh|arzzen/git-quick-stats|derailed/k9s|po5/thumbfast|pipeseroni/pipes\\.sh|sdushantha/tmpmail)/(?<currentDigest>[0-9a-f]{40})/"
       ],
       "packageNameTemplate": "https://github.com/{{{depName}}}",
       "currentValueTemplate": "master",
       "datasourceTemplate": "git-refs"
+    },
+    {
+      "customType": "regex",
+      "description": "bandwhich, installed by dytoy with the sha256 of each archive; checked by the pins workflow like age.",
+      "managerFilePatterns": [
+        "/^home/\\.chezmoitemplates/dytoy/bandwhich\\.yaml\\.tmpl$/"
+      ],
+      "matchStrings": [
+        "repo: (?<depName>imsnif/bandwhich)\\n  version: (?<currentValue>v[0-9.]+)"
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "uosc, fetched by the mpv externals at a release tag with its sha256; checked by the pins workflow.",
+      "managerFilePatterns": [
+        "/^home/\\.chezmoiexternals/mpv\\.yaml\\.tmpl$/"
+      ],
+      "matchStrings": [
+        "https://github\\.com/(?<depName>tomasklaen/uosc)/releases/download/(?<currentValue>[0-9.]+)/"
+      ],
+      "datasourceTemplate": "github-releases"
     },
     {
       "customType": "regex",
