@@ -227,6 +227,8 @@
       "Bash(rtk git branch --show-current)"
     ],
     "ask": [
+      "Edit(~/Dotfiles/scripts/lib/**)",
+      "Edit(~/Dotfiles/scripts/*.sh)",
       "Bash(git wt *)",
       "Bash(rtk git wt *)",
       "Bash(git push)",
@@ -337,6 +339,10 @@
       "Read(~/.config/dynet/config.json)",
       "Read(~/Working/enterprise/**/.docker*/**)",
       "Read(~/Working/enterprise/**/.kube/**)",
+      "Read(~/Working/enterprise/**/.aws/**)",
+      "Read(~/Working/enterprise/**/.azure/**)",
+      "Read(~/Working/enterprise/**/.gcloud/**)",
+      "Read(~/Working/enterprise/**/.xray/**)",
       "Read(~/.config/dyai/node/**)",
       "Edit(~/.config/dyai/node/**)",
       "Bash(chezmoi-dycrypt:*)",
