@@ -11,6 +11,14 @@ case "${1-}" in
   uninstall | un | rm | remove) shift && exec bun remove "$@" ;;
   exec | x) shift && exec bunx --bun "$@" ;;
   # `bun test` is its own test runner, not the script of the package.
-  test | tst | t) shift && exec bun run test "$@" ;;
+  # Without that script `bun run` would run test(1), which passes on any argument.
+  test | tst | t)
+    script="$(bun pm pkg get scripts.test)"
+    if [[ "${script}" == "{}" ]]; then
+      echo "npm: package.json has no test script" >&2
+      exit 1
+    fi
+    shift && exec bun run test "$@"
+    ;;
   *) exec bun "$@" ;;
 esac

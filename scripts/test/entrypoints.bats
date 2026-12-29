@@ -596,12 +596,23 @@ EOF
 }
 
 @test "npm runs the test script of the package, not the test runner of bun" {
-  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*"\n' > "${HOME}/.local/bin/bun"
+  cat > "${HOME}/.local/bin/bun" << 'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == "pm" ]]; then
+  printf '%s\n' "${TEST_SCRIPT}"
+else
+  printf '%s\n' "$*"
+fi
+EOF
   chmod +x "${HOME}/.local/bin/bun"
-  local verb
+  export PATH="${HOME}/.local/bin:${PATH}"
+  local npm="${DOTFILES_DIR}/home/dot_local/bin/executable_npm" verb
   for verb in test t; do
-    PATH="${HOME}/.local/bin:${PATH}" run bash "${DOTFILES_DIR}/home/dot_local/bin/executable_npm" "${verb}" --watch
+    TEST_SCRIPT='"vitest"' run bash "${npm}" "${verb}" --watch
     assert_success
     assert_output 'run test --watch'
   done
+  TEST_SCRIPT='{}' run bash "${npm}" test --coverage
+  assert_failure
+  assert_output 'npm: package.json has no test script'
 }
