@@ -1,0 +1,33 @@
+{{- if and (eq .chezmoi.os "linux") (ne .kind "container") -}}
+#!{{ .bash }}
+# @file 06-reload-sshd.sh
+# @brief Make a running sshd read its changed configuration
+# @description Without a reload the drop-ins only count from the next boot on.
+# Runs as root through `scz apply`, again whenever a drop-in changes. A broken
+# configuration fails the hook and is never loaded; a reload keeps the open
+# sessions.
+. "{{ .chezmoi.sourceDir }}/../scripts/lib/dybatpho/init.sh"
+dybatpho::register_common_handlers
+{{- range (joinPath .chezmoi.sourceDir "etc/ssh/sshd_config.d/*" | glob) }}
+# {{ base . }} hash: {{ include . | sha256sum }}
+{{- end }}
+{{- $service := eq .osid "linux-ubuntu" "linux-debian" | ternary "ssh" "sshd" }}
+
+# A stopped sshd reads the files when it starts.
+{{- if eq .initSystem "systemd" }}
+systemctl is-active --quiet {{ $service }} || exit 0
+{{- else if eq .initSystem "openrc" }}
+rc-service {{ $service }} status &> /dev/null || exit 0
+{{- else }}
+exit 0
+{{- end }}
+
+dybatpho::header "Reload sshd"
+"$(dybatpho::command_path sshd)" -t || dybatpho::die "The sshd configuration is broken, not reloading it"
+{{- if eq .initSystem "systemd" }}
+systemctl reload {{ $service }}
+{{- else if eq .initSystem "openrc" }}
+rc-service {{ $service }} reload
+{{- end }}
+dybatpho::success "Reload sshd"
+{{- end }}
