@@ -39,7 +39,21 @@ function _main {
       dybatpho::warn "Kept ${wt}: it still holds changes or untracked files"
       continue
     fi
-    # --force only for the submodules it may hold, the check above found nothing to lose.
+    # A linked worktree keeps the objects of its submodules to itself, so a
+    # commit made in one goes with it unless this checkout has it too.
+    # dyshellint disable=SC2016 git runs it in each submodule, where it expands
+    leftover="$(HERE="${here}" git -C "${wt}" submodule --quiet foreach --recursive '
+      if [ -e "${HERE}/${displaypath}/.git" ]; then
+        git rev-list HEAD --branches --not --remotes \
+          | git -C "${HERE}/${displaypath}" cat-file --batch-check | sed -n "/ missing$/p"
+      else
+        git rev-list HEAD --branches --not --remotes
+      fi' 2>&1)" || leftover="git submodule failed"
+    if [[ -n "${leftover}" ]]; then
+      dybatpho::warn "Kept ${wt}: a submodule in it holds commits found nowhere else"
+      continue
+    fi
+    # --force only for the submodules it may hold, the checks above found nothing to lose.
     git worktree remove --force "${wt}" \
       && dybatpho::info "Removed worktree ${wt}, branch ${branch} kept"
   done < <(dybatpho::git_worktree_list . || true)

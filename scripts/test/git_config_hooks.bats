@@ -133,6 +133,30 @@ EOF
   assert_output --partial "finished"
 }
 
+@test "worktree_cleanup keeps a worktree whose submodule has a commit of its own" {
+  local sub="${BATS_TEST_TMPDIR}/sub"
+  git init -q "${sub}"
+  git -C "${sub}" commit -q --allow-empty -m "sub"
+  git submodule --quiet add "${sub}" lib
+  git commit -q -m "add lib"
+  git worktree add -q .worktrees/work -b work
+  git -C .worktrees/work submodule --quiet update --init
+  git -C .worktrees/work/lib commit -q --allow-empty -m "only here"
+  git -C .worktrees/work commit -q -a -m "bump lib"
+  git merge -q --ff-only work
+
+  run bash "${BATS_TEST_TMPDIR}/worktree_cleanup.sh" 0
+  assert_success
+  assert_output --partial "holds commits found nowhere else"
+  assert_exists .worktrees/work/lib
+
+  # Once this checkout has the commit, nothing is lost.
+  git -C lib fetch -q "${REPO}/.worktrees/work/lib" HEAD
+  run bash "${BATS_TEST_TMPDIR}/worktree_cleanup.sh" 0
+  assert_success
+  assert_not_exists .worktrees/work
+}
+
 @test "commit_message refuses a long subject and passes a short one" {
   local msg="${BATS_TEST_TMPDIR}/msg"
   printf 'feat: %s\n' "$(printf 'x%.0s' {1..70})" > "${msg}"
@@ -224,4 +248,24 @@ PY
   GIT_PREFIX="sub/" run "${BASH}" "${BATS_TEST_TMPDIR}/sdiff.sh" --exit-code -- missing
   assert_success
   assert_output ""
+}
+
+@test "update_main leaves an older stash alone when only untracked files are there" {
+  render_template "home/private_dot_config/git/scripts/update_main.sh.tmpl" "${BATS_TEST_TMPDIR}/update_main.sh"
+  git clone -q "${REPO}" "${BATS_TEST_TMPDIR}/clone"
+  cd "${BATS_TEST_TMPDIR}/clone" || return 1
+  echo a > file
+  git add file
+  git stash -q
+  touch untracked
+  run bash "${BATS_TEST_TMPDIR}/update_main.sh"
+  assert_success
+  assert_equal "$(git stash list | wc -l | tr -d ' ')" 1
+
+  echo b > other
+  git add other
+  run bash "${BATS_TEST_TMPDIR}/update_main.sh"
+  assert_success
+  assert_exists other
+  assert_equal "$(git stash list | wc -l | tr -d ' ')" 1
 }

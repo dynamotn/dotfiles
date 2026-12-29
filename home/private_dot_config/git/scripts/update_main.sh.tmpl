@@ -11,11 +11,11 @@ dybatpho::register_common_handlers
 # @noargs
 #######################################
 function _main {
-  local has_changes=false
-  if ! dybatpho::git_is_clean .; then
-    has_changes=true
-    git stash
-  fi
+  # Untracked files alone make no stash, and the pop below would take an older one.
+  local stash_before stash_after
+  stash_before="$(git rev-parse -q --verify refs/stash || true)"
+  git stash
+  stash_after="$(git rev-parse -q --verify refs/stash || true)"
 
   local current_branch main_branch
   current_branch="$(dybatpho::git_branch .)"
@@ -32,7 +32,7 @@ function _main {
     git checkout "${current_branch}"
   fi
 
-  if [[ "${has_changes}" == true ]]; then
+  if [[ "${stash_after}" != "${stash_before}" ]]; then
     git stash pop
   fi
 }
