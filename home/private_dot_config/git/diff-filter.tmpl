@@ -19,7 +19,8 @@
         textconv = "echo .dump | sqlite3"
 [diff "json"]
         # A differ for json file
-        textconv = "jq ."
+        # JSON with comments is shown as it is: a failing textconv ends the diff
+        textconv = "sh -c 'out=$(jq . \"$0\" 2>/dev/null) && printf \"%s\\n\" \"$out\" || cat \"$0\"'"
 [diff "epub"]
         binary = true
         cachetextconv = true

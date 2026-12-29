@@ -14,7 +14,7 @@ dybatpho::register_common_handlers
 # A trailer naming an agent, an agent session link, or a "generated with" footer.
 readonly AGENTS='({{ includeTemplate "git/agent-names.tmpl" . | trim }})'
 readonly CREDIT="^((co-authored-by|signed-off-by|assisted-by|generated-by|ai-assisted-by):.*${AGENTS}\
-|[a-z]+-session:|.*claude[.]ai/code/session_|.*generated (with|by) .*${AGENTS}|.*🤖)"
+|${AGENTS}[a-z-]*-session:|.*claude[.]ai/code/session_|[^a-z]*(this (commit|message) was )?generated (with|by) .*${AGENTS}|.*🤖)"
 
 message_file="${1-}"
 dybatpho::is file "${message_file}" \
@@ -23,6 +23,8 @@ dybatpho::is file "${message_file}" \
 message="$(< "${message_file}")"
 stripped="$(awk -v re="${CREDIT}" '
   /^# ------------------------ >8 ------------------------$/ { cut = 1 }
+  # The subject belongs to the author, whatever words it has.
+  !subject && NF && !/^#/ { subject = 1; print; next }
   !cut && tolower($0) ~ re { next }
   { print }
 ' "${message_file}")"
