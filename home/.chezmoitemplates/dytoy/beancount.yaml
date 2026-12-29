@@ -1,0 +1,13 @@
+{{- /* doc
+name: beancount
+url: "https://github.com/beancount/beancount"
+description: Double-entry accounting from plain text files
+category: Finance
+subcategory: Accounting
+order: 10
+*/ -}}
+name: beancount
+method: mise
+backend: pipx:beancount
+dependencies:
+  - uv

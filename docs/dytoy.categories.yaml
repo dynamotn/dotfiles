@@ -54,6 +54,11 @@
 - category: AI tools
   subcategories:
     - Models and agents
+- category: Finance
+  subcategories:
+    - Accounting
+    - Payments
+    - Markets
 - category: Android tools
   subcategories:
     - Android

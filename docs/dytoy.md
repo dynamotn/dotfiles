@@ -14,6 +14,7 @@
 - [Development tools](#development-tools)
 - [DevOps tools](#devops-tools)
 - [AI tools](#ai-tools)
+- [Finance](#finance)
 - [Android tools](#android-tools)
 - [Miscellaneous applications](#miscellaneous-applications)
 
@@ -260,7 +261,6 @@ again once its definition changes, after a week, or with `--no-check-installed`.
 |[gomplate](https://github.com/hairyhenderson/gomplate)|Template rendering, like jinja|
 |[trdsql](https://github.com/noborus/trdsql)|CLI execute SQL queries tool|
 |[step](https://github.com/smallstep/cli)|CLI tool for PKI systems and workflows|
-|[stripe](https://github.com/stripe/stripe-cli)|CLI to build, test Stripe integration|
 |[d2](https://github.com/terrastruct/d2)|Diagram as code tool|
 |[zrok](https://github.com/openziti/zrok)|Peer-to-peer sharing platform|
 |[arduino](https://github.com/arduino/arduino-cli)|CLI to manage Arduino board|
@@ -371,6 +371,16 @@ again once its definition changes, after a week, or with `--no-check-installed`.
 |[harness2](https://github.com/google-research/harness2)|Research framework that optimises the harness around an LLM agent|
 |[collie](https://github.com/AltanS/collie)|Self-hosted phone PWA to drive coding agents in Herdr, tmux or Zellij|
 
+## Finance
+
+|Tool|Purpose|
+|----|-------|
+|[beancount](https://github.com/beancount/beancount)|Double-entry accounting from plain text files|
+|[stripe](https://github.com/stripe/stripe-cli)|CLI to build, test Stripe integration|
+|[sepay](https://github.com/sepayvn/sepay-cli)|CLI for SePay payment gateway and bank transaction webhooks|
+|[cointop](https://github.com/cointop-sh/cointop)|TUI to track coin stats|
+|[tickrs](https://github.com/tarkah/tickrs)|TUI to track stock stats|
+
 ## Android tools
 
 |Tool|Purpose|
@@ -406,8 +416,6 @@ again once its definition changes, after a week, or with `--no-check-installed`.
 |[exiftool](https://github.com/exiftool/exiftool)|Meta information reader/writer for image|
 |[ImageMagick](https://github.com/ImageMagick/ImageMagick)|Image manipulation tool|
 |[hyperfine](https://github.com/sharkdp/hyperfine)|Benchmarking tool for CLI apps|
-|[cointop](https://github.com/cointop-sh/cointop)|TUI to track coin stats|
-|[tickrs](https://github.com/tarkah/tickrs)|TUI to track stock stats|
 |[matcha](https://github.com/piqoni/matcha)|Daily digest generator for RSS feeds and Google News with LLM|
 |[pastel](https://github.com/sharkdp/pastel)|Generate, manipulate, convert colors CLI tool|
 |[tldr](https://github.com/dbrgn/tealdeer)|Cheatsheet CLI tool|

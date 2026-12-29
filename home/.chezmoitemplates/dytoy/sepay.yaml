@@ -1,0 +1,13 @@
+{{- /* doc
+name: sepay
+url: "https://github.com/sepayvn/sepay-cli"
+description: CLI for SePay payment gateway and bank transaction webhooks
+category: Finance
+subcategory: Payments
+order: 30
+*/ -}}
+name: sepay
+method: mise
+backend: go:github.com/sepayvn/sepay-cli/cmd/sepay
+dependencies:
+  - go
