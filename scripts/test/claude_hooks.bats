@@ -560,3 +560,24 @@ function _recall {
   assert_file_exist "${tree}/keep"
   assert_file_exist "${tree}/.worktrees/a/keep"
 }
+
+@test "worktree-create and worktree-remove work from inside a submodule" {
+  local sub="${WORK}/lib" top="${WORK}/top" input
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t
+  export GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+  git init -q "${sub}"
+  git -C "${sub}" commit -q --allow-empty -m one
+  git init -q "${top}"
+  git -C "${top}" -c protocol.file.allow=always submodule --quiet add "${sub}" vendor/lib
+  input="$(jq -cn --arg c "${top}/vendor/lib" '{name: "wt", cwd: $c}')"
+  run --separate-stderr bash "${HOOKS_DIR}/worktree-create.sh" <<< "${input}"
+  assert_success
+  assert_output "$(cd "${top}" && pwd -P)/vendor/lib/.worktrees/wt"
+  assert_file_exist "${top}/vendor/lib/.worktrees/wt/.git"
+  input="$(jq -cn --arg p "${output}" '{worktree_path: $p}')"
+  run bash "${HOOKS_DIR}/worktree-remove.sh" <<< "${input}"
+  assert_success
+  assert_file_not_exist "${top}/vendor/lib/.worktrees/wt"
+  run git -C "${top}/vendor/lib" worktree list
+  assert_equal "${#lines[@]}" 1
+}

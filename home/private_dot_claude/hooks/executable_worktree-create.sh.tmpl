@@ -24,7 +24,12 @@ fi
 # Resolve the main checkout, not the current worktree: --git-common-dir points
 # at the shared .git directory even when invoked from inside a linked worktree.
 common_dir="$(git -C "${cwd}" rev-parse --path-format=absolute --git-common-dir)"
-root="$(dybatpho::path_dirname "${common_dir}")"
+# The git directory of a submodule is not in its checkout, but names it; inside
+# a plain `.git` there is no top level to ask for (as in git-wt).
+root="$(git -C "${common_dir}" rev-parse --path-format=absolute --show-toplevel 2> /dev/null)" || root=""
+[[ -n "${root}" ]] || root="$(dybatpho::path_dirname "${common_dir}")"
+used_dir="$(git -C "${root}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null)" || used_dir=""
+[[ "${used_dir}" == "${common_dir}" ]] || dybatpho::die "worktree-create: ${root} is not the checkout of ${common_dir}"
 
 dir="${root}/.worktrees/${name}"
 branch="worktree-${name}"

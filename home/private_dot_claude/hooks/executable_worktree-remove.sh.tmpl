@@ -28,16 +28,15 @@ if [[ "${path}" != */.worktrees/* || ! "${rel}" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9.
   exit 0
 fi
 
-# Run git from the main checkout: removing a worktree from inside it fails.
+# Run git from the shared git directory: removing a worktree from inside it fails.
 common_dir="$(git -C "${path}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null || true)"
 
 # safe_rm refuses `/`, the home directory and other protected paths; a
 # refusal ends only its subshell, so the hook still exits 0.
 if [[ -n "${common_dir}" ]]; then
-  root="$(dybatpho::path_dirname "${common_dir}")"
-  git -C "${root}" worktree remove --force "${path}" >&2 \
+  git -C "${common_dir}" worktree remove --force "${path}" >&2 \
     || (dybatpho::safe_rm --force --recursive -- "${path}") >&2 || true
-  git -C "${root}" worktree prune >&2 || true
+  git -C "${common_dir}" worktree prune >&2 || true
 else
   (dybatpho::safe_rm --force --recursive -- "${path}") >&2 || true
 fi
