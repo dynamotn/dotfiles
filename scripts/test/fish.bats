@@ -566,3 +566,63 @@ function _project {
   assert_output world
   assert_equal "$(wc -l < "${BATS_TEST_TMPDIR}/calls")" 2
 }
+
+@test "remove_file asks before taking a repository, however the flags are grouped" {
+  local flags dir="${BATS_TEST_TMPDIR}/tree"
+  for flags in -r -vr -rv -dR --recursive; do
+    mkdir -p "${dir}/.git"
+    run _fishf 'function __caran_confirm; return 1; end; remove_file $argv' "${flags}" "${dir}"
+    assert_failure
+    assert_exists "${dir}/.git" || fail "removed with ${flags}"
+  done
+  run _fishf 'function __caran_confirm; return 1; end; remove_file $argv' -vrf "${dir}"
+  assert_success
+  assert_not_exists "${dir}"
+}
+
+@test "entering a repository keeps a pre-commit hook of its own" {
+  command -v git > /dev/null || skip "git is not installed"
+  local repo="${BATS_TEST_TMPDIR}/repo"
+  git init -q "${repo}"
+  touch "${repo}/.pre-commit-config.yaml"
+  printf '#!/bin/sh\necho "$@" >> "%s"\n' "${BATS_TEST_TMPDIR}/prek.log" > "${HOME}/.local/bin/prek"
+  chmod +x "${HOME}/.local/bin/prek"
+  echo mine > "${repo}/.git/hooks/pre-commit"
+  cd "${repo}" || return 1
+  run _fish "source '${FISH_DIR}/conf.d/auto.fish'; __auto_prek_install '${repo}'"
+  assert_not_exists "${BATS_TEST_TMPDIR}/prek.log"
+  rm "${repo}/.git/hooks/pre-commit"
+  run _fish "source '${FISH_DIR}/conf.d/auto.fish'; __auto_prek_install '${repo}'"
+  assert_file_contains "${BATS_TEST_TMPDIR}/prek.log" "^install"
+  assert_file_not_contains "${BATS_TEST_TMPDIR}/prek.log" "overwrite"
+}
+
+# fzf replaces a placeholder with the text in single quotes, then hands the
+# line to the shell. Prints that line for the preview read from stdin.
+function _fzf_fill {
+  local evil="x\$(touch PWNED)(touch PWNED)'(touch PWNED)'" line quote="'\\''"
+  evil="'${evil//\'/${quote}}'"
+  line="$(cat)"
+  local placeholder
+  for placeholder in '{}' '{1}' '{3..}'; do
+    line="${line//"${placeholder}"/"${evil}"}"
+  done
+  printf '%s\n' "${line}"
+}
+
+@test "the git pickers never run code from a commit message or a branch name" {
+  local repo="${BATS_TEST_TMPDIR}/repo" picker shell
+  git init -q "${repo}"
+  cd "${repo}" || return 1
+  for picker in __caran_fzf_git_commit_search __caran_fzf_git_branch_pick; do
+    _fishf 'function __fish_is_git_repository; true; end; function commandline; end
+      function __caran_fzf; string replace -rf -- "^--preview=" "" $argv > preview; end
+      set -g FZF_GIT_COMMIT_SEARCH_COMMAND true; '"${picker}" || true
+    assert [ -s preview ]
+    _fzf_fill < preview > line
+    for shell in sh fish; do
+      run "${shell}" ./line
+      assert_not_exists PWNED
+    done
+  done
+}

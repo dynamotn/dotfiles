@@ -70,11 +70,11 @@ function __auto_prek_install --description 'Install the prek pre-commit Git shim
 
     test -n "$repo_root"; or return
     test -f "$repo_root/.pre-commit-config.yaml"; or test -f "$repo_root/prek.toml"; or return
-    # Already installed: skip the process spawn on every `cd` inside the repository
+    # Already installed, or a hook of the user's own that must stay
     set -l hook (git rev-parse --git-path hooks/pre-commit 2>/dev/null)
-    test -f "$hook"; and string match -q '*prek*' <"$hook"; and return
+    test -e "$hook"; and return
 
-    prek install --hook-type pre-commit --overwrite --quiet 2>/dev/null
+    prek install --hook-type pre-commit --quiet 2>/dev/null
 end
 
 # ctrl-o then a letter inserts at the cursor what a picker picks. Bound again
