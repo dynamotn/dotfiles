@@ -495,6 +495,26 @@ EOF
   assert_output $'repo:ubuntu\ninstall:ripgrep\nservice:systemd'
 }
 
+@test "dytoy::install_package enables a disabled service of a package already there" {
+  function dytoy::is_installed_package { return 0; }
+  function dytoy::enable_service { printf 'service:%s\n' "$2"; }
+  function init_system::is_disabled { [[ "$1 $2 $3" == "${disabled}" ]]; }
+  local yaml='{"name": "openssh", "service": "sshd", "is_user_service": false}' disabled="systemd sshd false"
+  run dytoy::install_package openssh pacman systemd "${yaml}" false
+  assert_success
+  assert_output 'service:systemd'
+  DYTOY_INIT_SYSTEM=none run dytoy::install_package openssh pacman systemd "${yaml}" false
+  assert_success
+  assert_output ''
+  disabled="none"
+  run dytoy::install_package openssh pacman systemd "${yaml}" false
+  assert_success
+  assert_output ''
+  run dytoy::install_package openssh pacman systemd '{"name": "openssh"}' false
+  assert_success
+  assert_output ''
+}
+
 @test "dytoy::install_macos_package passes the brew flags of the tool type" {
   local actions_file="${BATS_TEST_TMPDIR}/actions"
   function dytoy::is_installed_package { return 1; }

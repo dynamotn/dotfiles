@@ -174,3 +174,29 @@ bootstrap gui/${uid} /tmp/com.sample.plist"
   assert_success
   assert_output ""
 }
+
+@test "init_system::is_disabled is true only for a service that is there and off" {
+  function systemctl {
+    printf '%s\n' "${reported}"
+    [[ "${reported}" == "enabled" ]]
+  }
+  local reported
+  for reported in enabled masked not-found ""; do
+    run init_system::is_disabled systemd sshd false
+    assert_failure
+  done
+  reported="disabled"
+  run init_system::is_disabled systemd sshd false
+  assert_success
+
+  function rc-service { [[ "$*" != *missing* ]]; }
+  function rc-update { printf '               sshd | default\n            sshd-old | boot\n'; }
+  run init_system::is_disabled openrc sshd false
+  assert_failure
+  run init_system::is_disabled openrc missing false
+  assert_failure
+  run init_system::is_disabled openrc cronie false
+  assert_success
+  run init_system::is_disabled launchd sshd false
+  assert_failure
+}

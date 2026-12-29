@@ -649,6 +649,25 @@ function dytoy::enable_service {
 }
 
 #######################################
+# @description Enable the service of a package that was installed before dytoy
+# ran, only when the init system says it is disabled: enabling asks for root
+# @arg $1 string YAML content
+# @arg $2 string Init system (systemd, openrc...)
+#######################################
+function dytoy::enable_disabled_service {
+  local yaml init_system service_name is_user_service
+  dybatpho::expect_args yaml init_system -- "$@"
+  [[ "${DYTOY_INIT_SYSTEM:-}" != "none" ]] || return 0
+  service_name=$(dytoy::get_field "${yaml}" "service")
+  [[ "${service_name}" != "null" ]] || return 0
+  is_user_service=$(dytoy::get_field "${yaml}" "is_user_service")
+  # dyshellint disable=SC2310 the status is the answer
+  if init_system::is_disabled "${init_system}" "${service_name}" "${is_user_service}"; then
+    dytoy::enable_service "${yaml}" "${init_system}"
+  fi
+}
+
+#######################################
 # @description Install a package when it isn't installed yet, then enable its service
 # @arg $1 string Package name
 # @arg $2 string Tool to use for checking installation (e.g., "portage", "apt")
@@ -663,6 +682,8 @@ function dytoy::install_package {
     __dytoy_install_init __dytoy_install_yaml -- "$@"
   shift 4
   if dytoy::is_installed_package "${__dytoy_install_name}" "${__dytoy_install_tool}"; then
+    [[ -z "${__dytoy_install_init}" ]] \
+      || dytoy::enable_disabled_service "${__dytoy_install_yaml}" "${__dytoy_install_init}"
     return 0
   fi
   "$@" || dybatpho::die "Can't install ${__dytoy_install_name}"

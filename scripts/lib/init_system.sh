@@ -63,6 +63,38 @@ function init_system::enable_openrc_service {
 }
 
 #######################################
+# @description Tell whether a service exists but is in no runlevel, or is
+# disabled. A masked systemd unit is not: that is how to keep one off. Only
+# systemd and openrc are asked, any other init system answers no.
+# @arg $1 string Init system (systemd, openrc...)
+# @arg $2 string Name of service
+# @arg $3 boolean Flag indicating if the service is system-wide (false) or
+# user-specific (true)
+# @exitcode 0 The service is disabled
+# @exitcode 1 It is enabled, masked or unknown
+#######################################
+function init_system::is_disabled {
+  local init_system service is_user_service
+  dybatpho::expect_args init_system service is_user_service -- "$@"
+  local -a scope=()
+  local state
+  ! dybatpho::is true "${is_user_service}" || scope=(--user)
+  case "${init_system}" in
+    systemd)
+      # is-enabled fails for a disabled unit, and still prints its state.
+      state="$(systemctl ${scope[@]+"${scope[@]}"} is-enabled "${service}" 2> /dev/null)" || true
+      [[ "${state}" == "disabled" ]]
+      ;;
+    openrc)
+      rc-service ${scope[@]+"${scope[@]}"} --exists "${service}" 2> /dev/null || return 1
+      state="$(rc-update ${scope[@]+"${scope[@]}"} show 2> /dev/null)" || return 1
+      ! awk -v s="${service}" '$1 == s && $2 == "|" { found = 1 } END { exit !found }' <<< "${state}"
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+#######################################
 # @description Enable termux service
 # @arg $1 string Name of service
 #######################################
