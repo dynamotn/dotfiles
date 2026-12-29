@@ -8,7 +8,9 @@ DOTFILES_REAL_HOME="${HOME}"
 . "${DYBATPHO_DIR}/test/lib/support/load.bash"
 . "${DYBATPHO_DIR}/test/lib/assert/load.bash"
 . "${DYBATPHO_DIR}/test/lib/file/load.bash"
-. "${DYBATPHO_DIR}/test/lib/mock/stub.bash"
+# In setup_file there is no test directory yet, and the stubs would put `/bin`
+# first in the PATH of the whole file: on macOS, its Bash 3.2.
+[[ -z "${BATS_TEST_TMPDIR:-}" ]] || . "${DYBATPHO_DIR}/test/lib/mock/stub.bash"
 # Bats runs each test in its own process, where the module registry
 # `dybatpho::load` reads cannot follow (Bash cannot export an associative
 # array), so every module the libraries under test load is named here.

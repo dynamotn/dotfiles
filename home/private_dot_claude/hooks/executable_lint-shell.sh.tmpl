@@ -37,8 +37,8 @@ esac
 if dybatpho::is command flock; then
   lock="${CLAUDE_LINT_SHELL_LOCK:-${XDG_RUNTIME_DIR:-/tmp}/claude-lint-shell.lock}"
   # An unwritable lock path (no runtime dir in a container) must not fail the hook.
-  { exec 9>> "${lock}"; } 2> /dev/null || exit 0
-  if ! flock -w "${CLAUDE_LINT_SHELL_WAIT:-30}" 9; then
+  { exec {lock_fd}>> "${lock}"; } 2> /dev/null || exit 0
+  if ! flock -w "${CLAUDE_LINT_SHELL_WAIT:-30}" "${lock_fd}"; then
     context="dyshellint skipped on ${file}: another session holds the lint lock;"
     context+=" run dyshellint on it before reporting done"
     output="$(dybatpho::json_object hookEventName PostToolUse additionalContext "${context}")"
@@ -57,16 +57,16 @@ if output="$(dyshellint "${args[@]}" "${file}" 2>&1)"; then
   exit 0
 fi
 
-# The committed version is the baseline. A finding is keyed by its text after
-# `path:line:col: `, so a finding that only moved lines still matches, and
-# each key is numbered by occurrence, so a second copy of an old finding
-# counts as new.
+# The committed version is the baseline, each of its findings excusing one of
+# the edited file: first one with the same text after `path:line:col: `, then
+# one of the same rule on an unchanged line of code, as some messages change
+# with the code around them ("has 51 lines of code", "has 52 lines of code").
 dir="$(dybatpho::path_dirname "${file}")"
 # The edited file may sit in a repository nobody vetted, whose own config
 # could name a program for git to run. Read only objects (no index, so no
 # fsmonitor), with the config hooks that execute turned off.
 git_safe=(git -c core.fsmonitor=false -c core.hooksPath=/dev/null -C "${dir}")
-baseline=""
+baseline="" blob=""
 if prefix="$("${git_safe[@]}" rev-parse --show-prefix 2> /dev/null)" \
   && blob="$("${git_safe[@]}" cat-file blob "HEAD:${prefix}${name}" 2> /dev/null)"; then
   baseline="$(dyshellint "${args[@]}" --stdin-filename "${name}" - <<< "${blob}" 2>&1 || true)"
@@ -79,10 +79,20 @@ if prefix="$("${git_safe[@]}" rev-parse --show-prefix 2> /dev/null)" \
 fi
 # shellcheck disable=SC2016 # an awk program, its $0 is awk's
 new="$(awk '
-  function key(line) { return sub(/^[^:]*:[0-9]+:[0-9]+: /, "", line) ? line : "" }
-  FNR == NR { k = key($0); if (k != "") base[k "\t" ++seen[k]] = 1; next }
-  { k = key($0); if (k != "" && !((k "\t" ++cur[k]) in base)) print }
-' <(printf '%s\n' "${baseline}") <(printf '%s\n' "${output}"))"
+  function text(s) { return sub(/^[^:]*:[0-9]+:[0-9]+: /, "", s) ? s : "" }
+  function row(s) { sub(/^[^:]*:/, "", s); return s + 0 }
+  function code(t, src) { return (match(t, /\[[A-Z]+[0-9]+\]/) ? substr(t, RSTART, RLENGTH) : t) SUBSEP src }
+  part == 1 { if ((t = text($0)) != "") { old[++n] = t; at[n] = row($0); same[t]++ } next }
+  part == 2 { before[FNR] = $0; next }
+  part == 3 { if ((t = text($0)) != "") { now[++m] = $0; is[m] = t } next }
+  { after[FNR] = $0 }
+  END {
+    for (i = 1; i <= m; i++) if (same[is[i]] > 0) { same[is[i]]--; known[i] = 1 }
+    for (i = 1; i <= n; i++) if (same[old[i]] > 0) { same[old[i]]--; spare[code(old[i], before[at[i]])]++ }
+    for (i = 1; i <= m; i++) if (!known[i] && spare[code(is[i], after[row(now[i])])]-- <= 0) print now[i]
+  }
+' part=1 <(printf '%s\n' "${baseline}") part=2 <(printf '%s\n' "${blob}") \
+  part=3 <(printf '%s\n' "${output}") part=4 "${file}")"
 [[ -n "${new}" ]] || exit 0
 
 printf 'dyshellint reported new findings in %s; fix them before reporting done:\n%s\n' \

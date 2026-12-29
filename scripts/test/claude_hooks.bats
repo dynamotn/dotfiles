@@ -114,6 +114,29 @@ function _legacy_repo {
   [[ "${stderr}" != *"legacy.sh:2:"* ]] || fail "old finding reported: ${stderr}"
 }
 
+@test "lint-shell hook ignores an old finding whose wording the edit changed" {
+  _require_dyshellint
+  _legacy_repo
+  local repo="${WORK}/repo" k
+  # A function too long to pass, one line longer after the edit: the message counts them.
+  {
+    printf '#!/usr/bin/env bash\n# @file long.sh\n# @brief L\n# @description L.\nset -euo pipefail\n'
+    printf '#######################################\n# @description Long\n# @noargs\n'
+    printf '#######################################\nfunction long {\n'
+    for ((k = 0; k < 60; k++)); do printf '  echo "%s"\n' "${k}"; done
+    printf '}\nlong\n'
+  } > "${repo}/long.sh"
+  git -C "${repo}" add long.sh
+  git -C "${repo}" -c user.name=t -c user.email=t@t commit -qm long
+  run dyshellint "${repo}/long.sh"
+  assert_output --partial "has 60 lines"
+  sed -i.bak 's/^  echo "0"$/  echo "0"\n  echo "more"/' "${repo}/long.sh"
+  run dyshellint "${repo}/long.sh"
+  assert_output --partial "has 61 lines"
+  _run_hook "${repo}/long.sh"
+  assert_success
+}
+
 @test "lint-shell hook never runs a program the edited repo's git config names" {
   _require_dyshellint
   _legacy_repo
@@ -138,7 +161,7 @@ function _legacy_repo {
   # Hold the lock in this shell; the hook runs in a child that cannot get it.
   exec 8>> "${lock}"
   flock 8
-  CLAUDE_LINT_SHELL_LOCK="${lock}" CLAUDE_LINT_SHELL_WAIT=0 _run_hook "${WORK}/bad.sh"
+  CLAUDE_LINT_SHELL_LOCK="${lock}" CLAUDE_LINT_SHELL_WAIT=1 _run_hook "${WORK}/bad.sh"
   exec 8>&-
   assert_success
   # The model is told the lint was skipped, not left to read it as clean.
@@ -156,7 +179,7 @@ function _legacy_repo {
 @test "lint-shell hook still lints once the lock is free" {
   _require_dyshellint
   printf 'x=$1\necho $x\n' > "${WORK}/bad.sh"
-  CLAUDE_LINT_SHELL_LOCK="${WORK}/lint.lock" CLAUDE_LINT_SHELL_WAIT=0 _run_hook "${WORK}/bad.sh"
+  CLAUDE_LINT_SHELL_LOCK="${WORK}/lint.lock" CLAUDE_LINT_SHELL_WAIT=1 _run_hook "${WORK}/bad.sh"
   [[ "${status}" -eq 2 ]] || fail "expected exit 2, got ${status}"
 }
 
