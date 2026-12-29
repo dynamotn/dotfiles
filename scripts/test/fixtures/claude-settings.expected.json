@@ -429,10 +429,19 @@
         "@DOTFILES@/home/private_dot_config/fish",
         "@DOTFILES@/home/private_dot_config/opencode/plugins",
         "@DOTFILES@/home/private_dot_copilot",
+        "@DOTFILES@/home/private_dot_config/kitty",
+        "@DOTFILES@/home/private_dot_config/yazi",
+        "@DOTFILES@/home/private_dot_config/nvim",
+        "@DOTFILES@/home/private_dot_config/hypr",
+        "@DOTFILES@/home/private_dot_config/niri",
+        "@DOTFILES@/home/private_dot_config/systemd",
+        "@DOTFILES@/home/private_dot_hammerspoon",
         "@DOTFILES@/.git/config",
         "@DOTFILES@/.git/hooks",
-        "@DOTFILES@/.git/modules/*/config",
-        "@DOTFILES@/.git/modules/*/hooks"
+        "@DOTFILES@/.git/config.worktree",
+        "@DOTFILES@/.git/modules",
+        "@DOTFILES@/.git/worktrees/*/config.worktree",
+        "@DOTFILES@/.git/worktrees/*/modules"
       ]
     },
     "network": {
