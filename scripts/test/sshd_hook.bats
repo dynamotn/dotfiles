@@ -7,12 +7,14 @@ setup() {
   CALLS="${BATS_TEST_TMPDIR}/calls"
   mkdir -p "${BIN}"
   touch "${CALLS}"
+  mkdir -p "${HOME}/.ssh"
+  echo key > "${HOME}/.ssh/authorized_keys"
 }
 
 # Render the hook for the distribution $1 and init system $2, as on Linux.
 function _render {
   local source="${DOTFILES_DIR}/root/.chezmoiscripts/run_onchange_after_06-reload-sshd.sh.tmpl"
-  sed 's/\.chezmoi\.os /"linux" /' "${source}" > "${BATS_TEST_TMPDIR}/hook.tmpl"
+  sed 's/\.chezmoi\.os /"linux" /; s|\.chezmoi\.homeDir|"'"${HOME}"'"|' "${source}" > "${BATS_TEST_TMPDIR}/hook.tmpl"
   chezmoi --config "${DOTFILES_DIR}/scripts/test/fixtures/chezmoi.yaml" execute-template \
     --source "${DOTFILES_DIR}/root" \
     --override-data "{\"kind\": \"pc\", \"osid\": \"$1\", \"initSystem\": \"$2\"}" \
@@ -67,4 +69,19 @@ function _run_hook {
   assert_success
   run cat "${CALLS}"
   assert_output 'systemctl is-active --quiet sshd'
+}
+
+@test "the sshd hook keeps the old configuration loaded without an authorized key" {
+  _render linux-arch systemd
+  grep -qx '# authorized keys: yes' "${BATS_TEST_TMPDIR}/hook.sh"
+  : > "${HOME}/.ssh/authorized_keys"
+  _render linux-arch systemd
+  grep -qx '# authorized keys: no' "${BATS_TEST_TMPDIR}/hook.sh"
+  _stub systemctl 0 none
+  _stub sshd 0 none
+  _run_hook
+  assert_success
+  assert_output --partial 'No authorized key, not reloading'
+  run cat "${CALLS}"
+  refute_output --partial 'reload'
 }

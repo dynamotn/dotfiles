@@ -5,12 +5,17 @@
 # @description Without a reload the drop-ins only count from the next boot on.
 # Runs as root through `scz apply`, again whenever a drop-in changes. A broken
 # configuration fails the hook and is never loaded; a reload keeps the open
-# sessions.
+# sessions. Without an authorized key it is not loaded either: the drop-ins
+# refuse passwords, so nobody could log in again.
 . "{{ .chezmoi.sourceDir }}/../scripts/lib/dybatpho/init.sh"
 dybatpho::register_common_handlers
+# scz keeps the PATH of the user, which has no sbin on Debian.
+PATH="${PATH}:/usr/sbin:/sbin"
 {{- range (joinPath .chezmoi.sourceDir "etc/ssh/sshd_config.d/*" | glob) }}
 # {{ base . }} hash: {{ include . | sha256sum }}
 {{- end }}
+{{- $keys := stat (joinPath .chezmoi.homeDir ".ssh/authorized_keys") }}
+# authorized keys: {{ if and $keys (gt (int $keys.size) 0) }}yes{{ else }}no{{ end }}
 {{- $service := eq .osid "linux-ubuntu" "linux-debian" | ternary "ssh" "sshd" }}
 
 # A stopped sshd reads the files when it starts.
@@ -21,6 +26,11 @@ rc-service {{ $service }} status &> /dev/null || exit 0
 {{- else }}
 exit 0
 {{- end }}
+
+if [[ ! -s "{{ .chezmoi.homeDir }}/.ssh/authorized_keys" ]]; then
+  dybatpho::warn "No authorized key, not reloading sshd: from its next start it refuses every login"
+  exit 0
+fi
 
 dybatpho::header "Reload sshd"
 "$(dybatpho::command_path sshd)" -t || dybatpho::die "The sshd configuration is broken, not reloading it"
