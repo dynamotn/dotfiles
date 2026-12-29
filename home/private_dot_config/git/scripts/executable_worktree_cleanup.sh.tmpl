@@ -12,6 +12,35 @@
 dybatpho::register_common_handlers
 
 #######################################
+# @description Print what would be lost with the submodules of a worktree. A
+# linked worktree keeps their repositories to itself, those of deinitialised
+# ones too, so a commit, a stash or a tag made there goes with it unless the
+# main checkout's copy has it.
+# @arg $1 string The worktree
+# @stdout Anything at all when something would be lost
+# @exitcode 1 A check failed, so nobody knows
+#######################################
+function _submodule_leftovers {
+  local wt own common objects repo copy
+  dybatpho::expect_args wt -- "$@"
+  # The status of the worktree says nothing of files a submodule ignores.
+  git -C "${wt}" submodule --quiet foreach --recursive \
+    'git status --porcelain --ignored --untracked-files=all' || return 1
+  own="$(git -C "${wt}" rev-parse --path-format=absolute --git-dir)" || return 1
+  common="$(git -C "${wt}" rev-parse --path-format=absolute --git-common-dir)" || return 1
+  [[ -d "${own}/modules" ]] || return 0
+  while IFS= read -r -d '' objects; do
+    repo="${objects%/objects}"
+    [[ -f "${repo}/HEAD" ]] || continue
+    copy="${common}/${repo#"${own}/"}"
+    # --work-tree, as the one its config names may be gone.
+    git --git-dir="${repo}" --work-tree=/ rev-list HEAD --all --reflog --not --remotes \
+      | git --git-dir="${copy}" --work-tree=/ cat-file --batch-check \
+      | sed -n '/ missing$/p' || return 1
+  done < <(find "${own}/modules" -type d -name objects -prune -print0 || true)
+}
+
+#######################################
 # @description Remove every clean worktree whose branch this merge brought in
 # @noargs
 #######################################
@@ -39,18 +68,8 @@ function _main {
       dybatpho::warn "Kept ${wt}: it still holds changes or untracked files"
       continue
     fi
-    # A linked worktree keeps the objects of its submodules to itself, so a
-    # commit made in one goes with it unless this checkout has it too.
-    # dyshellint disable=SC2016 git runs it in each submodule, where it expands
-    leftover="$(HERE="${here}" git -C "${wt}" submodule --quiet foreach --recursive '
-      if [ -e "${HERE}/${displaypath}/.git" ]; then
-        git rev-list HEAD --branches --not --remotes \
-          | git -C "${HERE}/${displaypath}" cat-file --batch-check | sed -n "/ missing$/p"
-      else
-        git rev-list HEAD --branches --not --remotes
-      fi' 2>&1)" || leftover="git submodule failed"
-    if [[ -n "${leftover}" ]]; then
-      dybatpho::warn "Kept ${wt}: a submodule in it holds commits found nowhere else"
+    if ! leftover="$(_submodule_leftovers "${wt}" 2>&1)" || [[ -n "${leftover}" ]]; then
+      dybatpho::warn "Kept ${wt}: a submodule in it holds work found nowhere else"
       continue
     fi
     # --force only for the submodules it may hold, the checks above found nothing to lose.

@@ -133,7 +133,8 @@ EOF
   assert_output --partial "finished"
 }
 
-@test "worktree_cleanup keeps a worktree whose submodule has a commit of its own" {
+# A merged worktree `work` with a submodule `lib`, and a commit made in it.
+function _merged_with_submodule {
   local sub="${BATS_TEST_TMPDIR}/sub"
   git init -q "${sub}"
   git -C "${sub}" commit -q --allow-empty -m "sub"
@@ -144,10 +145,13 @@ EOF
   git -C .worktrees/work/lib commit -q --allow-empty -m "only here"
   git -C .worktrees/work commit -q -a -m "bump lib"
   git merge -q --ff-only work
+}
 
+@test "worktree_cleanup keeps a worktree whose submodule has a commit of its own" {
+  _merged_with_submodule
   run bash "${BATS_TEST_TMPDIR}/worktree_cleanup.sh" 0
   assert_success
-  assert_output --partial "holds commits found nowhere else"
+  assert_output --partial "holds work found nowhere else"
   assert_exists .worktrees/work/lib
 
   # Once this checkout has the commit, nothing is lost.
@@ -155,6 +159,36 @@ EOF
   run bash "${BATS_TEST_TMPDIR}/worktree_cleanup.sh" 0
   assert_success
   assert_not_exists .worktrees/work
+}
+
+@test "worktree_cleanup keeps a stash, a tag, an ignored file and a deinitialised submodule" {
+  _merged_with_submodule
+  local lib="${REPO}/.worktrees/work/lib"
+  git -C lib fetch -q "${lib}" HEAD
+  function _kept {
+    run bash "${BATS_TEST_TMPDIR}/worktree_cleanup.sh" 0
+    assert_success
+    assert_output --partial "holds work found nowhere else"
+  }
+
+  echo a > "${lib}/file"
+  git -C "${lib}" add file
+  git -C "${lib}" stash -q
+  _kept
+  git -C "${lib}" stash drop -q
+
+  echo local.conf > "$(git -C "${lib}" rev-parse --git-path info/exclude)"
+  touch "${lib}/local.conf"
+  _kept
+  rm "${lib}/local.conf"
+
+  git -C "${lib}" commit -q --allow-empty -m "tagged"
+  git -C "${lib}" tag only-here
+  git -C "${lib}" checkout -q --detach HEAD~1
+  _kept
+
+  git -C .worktrees/work submodule --quiet deinit -f lib
+  _kept
 }
 
 @test "commit_message refuses a long subject and passes a short one" {
