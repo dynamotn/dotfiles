@@ -79,3 +79,15 @@ function _removed {
   assert [ -d "${HOME}/.config/hypr" ]
   assert [ -d "${HOME}/.config/kept" ]
 }
+
+@test "only the machines fstab knows get an fstab" {
+  local code codes
+  codes="$(sed -n 's/.*eq \.code "\([^"]*\)".*/\1/p' "${DOTFILES_DIR}/root/etc/fstab.tmpl")"
+  assert [ -n "${codes}" ]
+  for code in ${codes}; do
+    grep -qx -- "  - ${code}" "${DOTFILES_DIR}/home/.chezmoidata/storage.yaml" || fail "${code} has no fstab"
+  done
+  run awk '/if not \(has .code .btrfsMachines\)/ { on = 1 } /end }}/ { on = 0 } on' \
+    "${DOTFILES_DIR}/root/.chezmoiignore.tmpl"
+  assert_line "etc/fstab"
+}

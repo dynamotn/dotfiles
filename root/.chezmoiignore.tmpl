@@ -80,6 +80,8 @@ var/lib/portage
 {{- end }}
 {{- /* Snapshots and scrub, for machines on btrfs (dytoy/btrbk.yaml.tmpl) */}}
 {{- if not (has .code .btrfsMachines) }}
+{{- /* fstab.tmpl knows the disks of these machines only, and is empty for the others */}}
+etc/fstab
 etc/btrbk
 etc/cron.daily/btrbk
 etc/cron.monthly/btrfs-scrub
