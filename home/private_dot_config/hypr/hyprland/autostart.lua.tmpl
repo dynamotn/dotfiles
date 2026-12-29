@@ -46,9 +46,14 @@ hl.on("hyprland.start", function()
   -- Note-taking
   hl.exec_cmd("obsidian-app")
 
-  -- Headless monitor
-  hl.exec_cmd("hyprctl output create headless Wayvnc-1")
-  hl.exec_cmd("wayvnc 0.0.0.0 1411 Wayvnc-1")
+  -- Headless monitor, shown over VNC to the tailnet alone: wayvnc asks for no
+  -- password. Tried again until tailscale has the address, for as long as
+  -- this session runs. wayvnc before 0.10 took the port as a word of its own.
+  hl.exec_cmd([[hyprctl output create headless Wayvnc-1
+    while hyprctl version > /dev/null 2>&1; do
+      ip="$(tailscale ip -4)" && [ -n "$ip" ] && wayvnc -o Wayvnc-1 "$ip:1411" && break
+      sleep 10
+    done]])
 end)
 
 -- On every load of this config, including the first: the screen shader
