@@ -358,6 +358,7 @@ agents:
 registry:
   languages:
     go:
+      lsp: [gopls]
       subagents: [golang-pro]
       skills:
         - https://github.com/samber/cc-skills-golang/tree/d68d80aec298e1b74b37c2a472c002b5217248b3/skills/golang-code-style
@@ -366,6 +367,7 @@ registry:
         - https://github.com/samber/cc-skills-golang/tree/d68d80aec298e1b74b37c2a472c002b5217248b3/skills/golang-grpc
         - https://github.com/samber/cc-skills-golang/tree/d68d80aec298e1b74b37c2a472c002b5217248b3/skills/golang-security
     python:
+      lsp: [pyright, ruff]
       subagents: [python-pro]
       plugins:
         - modern-python@trailofbits
@@ -374,6 +376,7 @@ registry:
         - affaan-m/ecc@python-patterns
         - affaan-m/ecc@python-testing
     rust:
+      lsp: [rust_analyzer, taplo]
       subagents: [rust-engineer]
       skills:
         - https://github.com/apollographql/skills/tree/9dda1397730370aeb8df4ff8f2015c34c86b5003/skills/rust-best-practices
@@ -402,12 +405,14 @@ registry:
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/zig/zig-debugging
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/zig/zig-testing
     typescript:
+      lsp: [vtsls]
       subagents: [typescript-pro]
       skills:
         - mcollina/skills@fastify-best-practices
         - affaan-m/ecc@nestjs-patterns
         - affaan-m/ecc@vite-patterns
     frontend:
+      lsp: [vtsls]
       subagents: [react-specialist]
       plugins:
         - frontend-design@claude-plugins-official
@@ -429,6 +434,7 @@ registry:
         - affaan-m/ecc@react-testing
         - affaan-m/ecc@react-performance
     vue:
+      lsp: [vtsls]
       subagents: [vue-expert]
       skills:
         - https://github.com/vuejs-ai/skills/tree/198f0cd8f7f9c0a3d9b566ccc16de6677519ee78/skills/vue-best-practices
@@ -436,6 +442,7 @@ registry:
         - https://github.com/vuejs-ai/skills/tree/198f0cd8f7f9c0a3d9b566ccc16de6677519ee78/skills/vue-router-best-practices
         - affaan-m/ecc@nuxt4-patterns
     angular:
+      lsp: [vtsls]
       subagents: [angular-architect]
       skills:
         - https://github.com/angular/skills/tree/97c663a02b376a19eccc60f75909f20f15a2c9c1/angular-developer
@@ -455,6 +462,7 @@ registry:
         - https://github.com/github/awesome-copilot/tree/f10fdb8b2660ce85c98f220b2f1ca24653768a5c/skills/csharp-docs
         - affaan-m/ecc@dotnet-patterns
     cpp:
+      lsp: [clangd, autotools_ls]
       subagents: [cpp-pro]
       skills:
         - affaan-m/ecc@cpp-coding-standards
@@ -475,6 +483,7 @@ registry:
         - https://github.com/jeffallan/claude-skills/tree/4b94d98605baf742b751bb82832ace5caf942271/skills/rails-expert
         - affaan-m/ecc@rails-patterns
     swift:
+      lsp: [sourcekit]
       subagents: [swift-expert]
       skills:
         - https://github.com/emilkowalski/skills/tree/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c/skills/write-swift
@@ -507,6 +516,7 @@ registry:
           args: ["run", "-i", "--rm", "hashicorp/terraform-mcp-server:1.4.1"]
           env: {}
     kubernetes:
+      lsp: [helm_ls]
       subagents: [kubernetes-specialist]
       skills:
         - https://github.com/jeffallan/claude-skills/tree/4b94d98605baf742b751bb82832ace5caf942271/skills/kubernetes-specialist
@@ -523,6 +533,7 @@ registry:
           args: ["kubernetes-mcp-server@0.0.67"]
           env: {}
     docker:
+      lsp: [dockerls, docker_compose_language_service]
       subagents: [docker-expert]
       skills: [affaan-m/ecc@docker-patterns]
     aws:
@@ -638,6 +649,7 @@ registry:
         - temporalio/skill-temporal-developer@temporal-developer
         - https://github.com/wshobson/agents/tree/91ff75307f5668916f3eb77d5ba556266c961376/plugins/backend-development/skills/temporal-python-testing
     cicd:
+      lsp: [gitlab_ci_ls, gh_actions_ls, azure_pipelines_ls]
       subagents: [deployment-engineer]
       skills:
         - https://github.com/wshobson/agents/tree/91ff75307f5668916f3eb77d5ba556266c961376/plugins/cicd-automation/skills/github-actions-templates
@@ -881,6 +893,7 @@ registry:
         - https://github.com/K-Dense-AI/scientific-agent-skills/tree/ec59a29a03d5c40f73ab40878df04860bc00e876/skills/exploratory-data-analysis
     # Authoring: LaTeX, Typst, academic writing.
     docs:
+      lsp: [marksman]
       subagents: [technical-writer]
       skills:
         - https://github.com/bahayonghang/academic-writing-skills/tree/08a7b34a3575cbd7de9cfd442e01e38dfd9719d6/academic-writing-skills/latex-paper-en
@@ -902,6 +915,7 @@ registry:
     # Shell scripting (bash, fish): defensive patterns, shellcheck, bats, and
     # the rules of our own bash-coding-style guide that dyshellint checks.
     shell:
+      lsp: [bashls, fish_lsp]
       subagents: [cli-developer]
       skills:
         - https://github.com/wshobson/agents/tree/91ff75307f5668916f3eb77d5ba556266c961376/plugins/shell-scripting/skills/bash-defensive-patterns
@@ -918,6 +932,7 @@ registry:
     # area so one opt-in does not load all 142 skills; its Rust, Zig and C++
     # skills live in those language presets. Vetted at bdc5847 (2026-06-27).
     kernel:
+      lsp: [clangd, autotools_ls]
       skills:
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/kernel-dev/linux-kernel-architecture
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/low-level-programming/linux-kernel-modules
@@ -941,6 +956,7 @@ registry:
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/observability/ebpf
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/observability/ebpf-rust
     embedded:
+      lsp: [clangd, autotools_ls]
       skills:
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/baremetal/baremetal-startup
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/baremetal/bootloaders-embedded
@@ -1023,6 +1039,7 @@ registry:
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/computer-architecture/abi-and-calling-conventions
     # Hand-tuned systems code: assembly, SIMD, memory, I/O and HPC.
     lowlevel:
+      lsp: [clangd, autotools_ls]
       skills:
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/low-level-programming/assembly-x86
         - https://github.com/mohitmishra786/low-level-dev-skills/tree/18f29518a47fda070e6ec1268cb577692fae9a10/skills/low-level-programming/assembly-arm
@@ -1368,6 +1385,7 @@ registry:
     modernization:
       subagents: [legacy-modernizer, refactoring-specialist, dependency-manager, git-workflow-manager]
     apidocs:
+      lsp: [vacuum]
       subagents: [api-documenter, documentation-engineer, docs-drift-editor]
     # Code knowledge graph: codegraph_explore returns the source and call paths
     # a question needs in one call, which pays off on large repos (no bash
