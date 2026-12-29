@@ -294,11 +294,28 @@ EOF
 
 @test "mozilla_profile::refresh_profile stops when the dotfiles cannot be laid down again" {
   fake_command chezmoi 1
-  mkdir -p "$(mozilla_profile::profile_dir personal)"
+  local profile_dir
+  profile_dir="$(mozilla_profile::profile_dir personal)"
+  mkdir -p "${profile_dir}"
+  touch "${profile_dir}/places.sqlite"
 
   run mozilla_profile::refresh_profile personal
   assert_failure
-  assert_output --partial "its live data is gone"
+  assert_output --partial "its live data is kept"
+  assert_exists "${profile_dir}/places.sqlite"
+  assert_not_exists "${profile_dir}.old"
+
+  fake_command chezmoi 0
+  run mozilla_profile::refresh_profile personal
+  assert_success
+  assert_not_exists "${profile_dir}/places.sqlite"
+  assert_not_exists "${profile_dir}.old"
+
+  # The only copy of an interrupted refresh is never thrown away.
+  mkdir -p "${profile_dir}.old"
+  run mozilla_profile::refresh_profile personal
+  assert_failure
+  assert_exists "${profile_dir}.old"
 }
 
 @test "mozilla_profile::run refuses to touch the data while the application is running" {

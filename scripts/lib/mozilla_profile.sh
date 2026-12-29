@@ -101,11 +101,23 @@ function mozilla_profile::refresh_profile {
   dybatpho::expect_args profile -- "$@"
   local profile_dir
   profile_dir="$(mozilla_profile::profile_dir "${profile}")"
-  dybatpho::dry_run rm -rf "${profile_dir}"
-  # The live data is already gone at this point, so a failure here is fatal
-  # rather than something to walk past.
-  dybatpho::dry_run chezmoi apply "${profile_dir}" --force \
-    || dybatpho::die "Cannot lay ${profile_dir} down again from the dotfiles, its live data is gone"
+  # Set aside until the new copy is down, so a failed apply loses nothing.
+  local aside="${profile_dir}.old"
+  ! dybatpho::is exist "${aside}" \
+    || dybatpho::die "${aside} is the live data of an interrupted refresh: move it back or remove it first"
+  if dybatpho::is exist "${profile_dir}"; then
+    dybatpho::dry_run mv "${profile_dir}" "${aside}" \
+      || dybatpho::die "Cannot set ${profile_dir} aside"
+  fi
+  if ! dybatpho::dry_run chezmoi apply "${profile_dir}" --force; then
+    if dybatpho::is exist "${aside}"; then
+      rm -rf "${profile_dir}"
+      mv "${aside}" "${profile_dir}" \
+        || dybatpho::die "Cannot put the live data back, it is in ${aside}"
+    fi
+    dybatpho::die "Cannot lay ${profile_dir} down from the dotfiles, its live data is kept"
+  fi
+  dybatpho::dry_run rm -rf "${aside}"
 }
 
 #######################################
