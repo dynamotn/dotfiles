@@ -55,3 +55,8 @@
 .local/bin/fzf-tmux
 .local/bin/xpanes
 .local/share/tmux
+
+# Replaced by calling dybw itself, without its rbw shim.
+.local/bin/rbw
+.local/bin/rbw-pick
+.config/fish/completions/rbw.fish

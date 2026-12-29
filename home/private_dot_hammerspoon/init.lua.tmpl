@@ -29,7 +29,7 @@ require('url_router')
 -- Vicinae has no global hotkey of its own on macOS, so every launcher key
 -- lives here and goes through its deeplinks
 local vicinae = '/opt/homebrew/bin/vicinae'
-local rbwPick = '{{ .chezmoi.homeDir }}/.local/bin/rbw-pick'
+local dybwPick = '{{ .chezmoi.homeDir }}/.local/bin/dybw-pick'
 
 local function deeplink(link)
   return function()
@@ -37,14 +37,14 @@ local function deeplink(link)
   end
 end
 
--- rbw-pick shows the vault in Vicinae and prints the picked secret; typing it
+-- dybw-pick shows the vault in Vicinae and prints the picked secret; typing it
 -- from here keeps it off every command line. It is typed on the US layout, as
 -- Telex would turn `dd` or `aa` in a password into `đ` or `â`
 local function typeSecret(subcommand)
   return function()
-    hs.task.new(rbwPick, function(exitCode, stdout, stderr)
+    hs.task.new(dybwPick, function(exitCode, stdout, stderr)
       if exitCode ~= 0 then
-        hs.alert.show('rbw-pick: ' .. (stderr ~= '' and stderr or 'failed'), 3)
+        hs.alert.show('dybw-pick: ' .. (stderr ~= '' and stderr or 'failed'), 3)
         return
       end
       local secret = (stdout:gsub('\n$', ''))

@@ -32,17 +32,17 @@ function _spec_main {
 #######################################
 # @description Read the age passphrase of an identity from the password
 #   manager and export it for the build, masked in any log it reaches
-# @arg $1 string Identity name, used as both the key and the rbw field
+# @arg $1 string Identity name, used as both the key and the vault field
 # @env AGE_PASSPHRASES Exported for the age_passphrases build secret
 #######################################
 function _export_age_passphrase {
   local identity passphrase
   dybatpho::expect_args identity -- "$@"
-  dybatpho::require "rbw"
+  dybatpho::require "dybw"
   if [[ "${identity}" == "personal" ]]; then
-    passphrase="$(rbw get 'Age Dotfiles')"
+    passphrase="$(dybw get 'Age Dotfiles')"
   else
-    passphrase="$(rbw get 'Age Dotfiles' --field "${identity}")"
+    passphrase="$(dybw get 'Age Dotfiles' --field "${identity}")"
   fi
   dybatpho::secret_register "${passphrase}"
   export AGE_PASSPHRASES="${identity}=${passphrase}"

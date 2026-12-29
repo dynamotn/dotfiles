@@ -31,5 +31,5 @@
        /opt/homebrew/bin, /usr/local/bin, /usr/bin and /bin only, and must be
        a program dybw trusts (see dybw/root.tmpl). */}}
 {{- $pinentry := includeTemplate "pinentry/program.tmpl" . }}
-{{- /* The first profile is the default, the one `rbw` without RBW_PROFILE uses */}}
+{{- /* The first profile is the default, the one `dybw` without DYBW_PROFILE uses */}}
 {{- dict "default" (index .dybwProfiles 0).name "pinentry" $pinentry "profiles" $profiles | toToml }}

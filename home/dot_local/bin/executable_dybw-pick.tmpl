@@ -1,7 +1,7 @@
 #!{{ .bash }}
-# @file rbw-pick
+# @file dybw-pick
 # @brief Pick a Bitwarden entry in the desktop launcher and type its password or TOTP code
-# @description List the entries of the unlocked rbw vault in the launcher's
+# @description List the entries of the unlocked dybw vault in the launcher's
 # dmenu mode (noctalia on Hyprland, Vicinae on macOS) and hand the secret of the
 # picked one to the focused window. On Wayland `wtype` types it from stdin; on
 # macOS it goes to stdout for Hammerspoon, which owns the hotkey and types it,
@@ -12,19 +12,14 @@ dybatpho::register_common_handlers
 {{- if eq .place "office" }}
 
 # Office machines work out of the company vault
-export RBW_PROFILE="enterprise-{{ .company | lower }}"
+export DYBW_PROFILE="enterprise-{{ .company | lower }}"
 {{- end }}
-{{- if eq .chezmoi.os "darwin" }}
 
-# Hammerspoon starts this from launchd, whose PATH has no Homebrew
-export PATH="/opt/homebrew/bin:${PATH}"
-{{- end }}
-# `rbw` is the link to dybw's rbw shim in ~/.local/bin; it goes first, ahead
-# of a real rbw left elsewhere, and is there even where launchd started this
-export PATH="{{ .chezmoi.homeDir }}/.local/bin:${PATH}"
+# Where dytoy installs dybw; launchd, which Hammerspoon runs under, has no such PATH
+export PATH="{{ includeTemplate "dybw/root.tmpl" . }}/bin:${PATH}"
 
 #######################################
-# @description Spec of rbw-pick
+# @description Spec of dybw-pick
 # @noargs
 #######################################
 function _spec_main {
@@ -89,17 +84,17 @@ function _format_line {
 function _pick {
   local kind
   dybatpho::expect_args kind -- "$@"
-  dybatpho::is command rbw || dybatpho::die "rbw is not installed"
+  dybatpho::is command dybw || dybatpho::die "dybw is not installed"
 
   # Unlock first so the listing below never fails on a locked vault. The dybw
   # agent asks through the pinentry its config names, a GUI one wherever a
   # hotkey can start this script: there is no terminal behind it
-  rbw unlocked &> /dev/null || rbw unlock
+  dybw unlocked &> /dev/null || dybw unlock
 
-  # The id is what rbw gets asked for afterwards: names repeat across folders
+  # The id is what dybw gets asked for afterwards: names repeat across folders
   # and accounts, ids don't
   local listing
-  listing="$(rbw list --fields id,name,user,folder)"
+  listing="$(dybw list --fields id,name,user,folder)"
   local -a ids=() lines=()
   local id name user folder line
   while IFS=$'\t' read -r id name user folder; do
@@ -135,9 +130,9 @@ function _pick {
 
   local secret
   if [[ "${kind}" == "totp" ]]; then
-    secret="$(rbw code "${entry_id}")"
+    secret="$(dybw code "${entry_id}")"
   else
-    secret="$(rbw get "${entry_id}")"
+    secret="$(dybw get "${entry_id}")"
   fi
   dybatpho::secret_register "${secret}"
   {{- if eq .chezmoi.os "darwin" }}

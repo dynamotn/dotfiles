@@ -112,29 +112,27 @@ the environment.
 | `personal-arch`   | Arch   | `personal` identity           |
 | `enterprise-<CODE>` | Alpine | that company's identity and SSL certificate |
 
-The age passphrase comes from the vault through `rbw` (dybw's shim, see
-below). Run it from your own terminal: dybw denies a value to a script that an
-AI agent started.
+The age passphrase comes from the vault through `dybw` (see below). Run it
+from your own terminal: dybw denies a value to a script that an AI agent
+started.
 
 ## Password manager (dybw)
 
-[dybw](https://github.com/dynamotn/dybw) holds the Bitwarden vault, and
-`~/.local/bin/rbw` is a link to it: called as `rbw`, it answers as rbw 1.15
-does, so `rbw-pick`, himalaya, `scripts/docker.sh`, `scz` and the fish
-completion keep calling `rbw`. It is not installed on Termux nor in
-containers, which keep no vault.
+[dybw](https://github.com/dynamotn/dybw) holds the Bitwarden vault:
+`dybw-pick`, himalaya, `scripts/docker.sh`, `scz` and the fish completion all
+call it. It is not installed on Termux nor in containers, which keep no vault.
 
 | Piece | Where |
 |-------|-------|
 | `dybw`, `dybw-agent` | downloaded by `dytoy` (`dytoy/dybw.yaml.tmpl`) from a pinned [GitHub release](https://github.com/dynamotn/dybw/releases), checked against its `.sha256`, into `/opt/homebrew/bin` on macOS, `~/.local/bin` on Linux. Builds exist for Linux amd64/arm64 and Apple silicon; an Intel Mac fails the install |
-| `~/.config/dybw/config.toml` | `dybw/config.toml.tmpl`: profile `default` from `secrets/data/personal/rbw.yaml.age`, `enterprise-f1` from `enterprise-F1/rbw.yaml.age` (what `RBW_PROFILE=enterprise-f1` picks), and the machine's pinentry |
+| `~/.config/dybw/config.toml` | `dybw/config.toml.tmpl`: profile `default` from `secrets/data/personal/rbw.yaml.age`, `enterprise-f1` from `enterprise-F1/rbw.yaml.age` (what `DYBW_PROFILE=enterprise-f1` picks), and the machine's pinentry |
 | the agent at login | `org.dybw.agent` LaunchAgent on macOS (log in `~/Library/Logs/dybw-agent.log`), `dybw-agent.service` with the graphical session on systemd; `04-setup-dybw-agent` loads it. Elsewhere, and whenever none runs, `dybw` starts it on demand |
 
 On macOS dybw sits in the Homebrew prefix on purpose: pinentry-mac is a
 Homebrew program the user can write to, and dybw trusts such a pinentry only
 from its own install prefix, never from one inside the home (dybw ADR 0008).
-The `rbw` link and the agent service wait until dybw is there, so the apply
-after the one that installed dybw adds them.
+The agent service waits until dybw is there, so the apply after the one that
+installed dybw adds it.
 
 To move to a newer dybw, set `github.version` in `dytoy/dybw.yaml.tmpl` to
 the new release tag and apply: the changed definition makes dytoy download
@@ -153,14 +151,13 @@ once, then remove the build's leftovers, `/opt/homebrew/.crates.toml` and
 
 Once per machine, in a terminal (not from an AI agent):
 
-1. Stop rbw's agent while `rbw` is still rbw: `rbw stop-agent`.
+1. Stop rbw's agent: `rbw stop-agent`.
 2. `chezmoi diff`, then `chezmoi apply`. It installs the pinentry, downloads
    dybw and writes `~/.config/dybw/config.toml`. A failed download says why
    (no network to GitHub, a checksum mismatch, no build for this machine) and
    leaves rbw as it was; fix it and run `dytoy binary -t dybw`.
-3. `chezmoi apply` again: it adds the `rbw` link and loads the agent
-   service. `command -v rbw` gives `~/.local/bin/rbw`, `rbw --version` prints
-   `rbw 1.15.0`.
+3. `chezmoi apply` again: it loads the agent service. `dybw --version`
+   answers.
 4. Log in once per profile with the API key (client id and secret, from the
    web vault's account security settings): `dybw login` asks for both in its
    pinentry, so never put them on a command line. Then unlock:
@@ -173,17 +170,14 @@ Once per machine, in a terminal (not from an AI agent):
    `systemctl --user status dybw-agent` shows (`dybw` starts it again on
    demand).
 7. Run each caller once and answer the confirmation pinentry asks for:
-   - the password and TOTP hotkeys (`rbw-pick`) with no terminal open: the
+   - the password and TOTP hotkeys (`dybw-pick`) with no terminal open: the
      unlock and the confirmation must show as GUI prompts;
    - himalaya: `himalaya envelope list`;
    - `scripts/docker.sh personal` up to the build;
    - `scz status`, which unlocks as you and hands root no agent;
-   - fish: `rbw <Tab>` and `dybw <Tab>`;
-   - a chezmoi template through the shim:
-     `chezmoi execute-template '{{ (rbw "<item>").name }}'` prints the item's
-     name.
+   - fish: `dybw <Tab>`.
 8. Remove rbw: `brew uninstall rbw` on macOS; on Linux
-   `rm ~/.local/bin/rbw-agent` (dytoy's rbw binary was replaced by the link);
+   `rm ~/.local/bin/rbw-agent` (the apply already removed `~/.local/bin/rbw`);
    `pkg uninstall rbw` on Termux.
 9. Remove rbw's leftovers: `~/.config/rbw`, `~/.config/rbw-enterprise-f1`,
    rbw's cache and data directories (`~/.cache/rbw*` and

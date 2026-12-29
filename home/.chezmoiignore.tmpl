@@ -96,14 +96,10 @@ Library/thunderbird
 {{- if or (eq .chezmoi.os "android") (eq .kind "container") }}
 .config/dybw
 .config/systemd/user/dybw-agent.service
-.local/bin/rbw-pick
+.local/bin/dybw-pick
 {{- else if not (or .decryptPersonal (has "F1" .decryptEnterprise)) }}
 {{/* No account to render a profile from (dybw/config.toml.tmpl) */}}
 .config/dybw
-{{- end }}
-{{/* The rbw link waits until dytoy has installed the dybw it points to */}}
-{{- if not (stat (printf "%s/bin/dybw" (includeTemplate "dybw/root.tmpl" .))) }}
-.local/bin/rbw
 {{- end }}
 
 {{/* Other GUI tools */}}

@@ -18,7 +18,7 @@ backend.port = 143
 backend.encryption.type = "start-tls"
 backend.login = "me@dynamotn.dev"
 backend.auth.type = "password"
-backend.auth.cmd = "rbw get 'Proton' --field 'Pass via IMAP bridge'"
+backend.auth.cmd = "dybw get 'Proton' --field 'Pass via IMAP bridge'"
 
 message.send.backend.type = "smtp"
 message.send.backend.host = "10.200.1.194"
@@ -26,4 +26,4 @@ message.send.backend.port = 25
 message.send.backend.encryption.type = "start-tls"
 message.send.backend.login = "me@dynamotn.dev"
 message.send.backend.auth.type = "password"
-message.send.backend.auth.cmd = "rbw get 'Proton' --field 'Pass via IMAP bridge'"
+message.send.backend.auth.cmd = "dybw get 'Proton' --field 'Pass via IMAP bridge'"

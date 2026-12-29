@@ -9,7 +9,7 @@
 # The socket is $XDG_RUNTIME_DIR/dybw/agent.sock: your shells must see the manager's XDG_RUNTIME_DIR (/run/user/<uid>).
 
 [Unit]
-Description=dybw agent (holds the unlocked vault for dybw and the rbw shim)
+Description=dybw agent (holds the unlocked vault for dybw)
 Documentation=https://gitlab.com/dynamo-tools/dybw-cli
 PartOf=graphical-session.target
 After=graphical-session.target

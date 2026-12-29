@@ -1,6 +1,6 @@
 {{- /* rbw's two configs become two dybw profiles: rbw's default one is
-       `default`, rbw-enterprise-f1 is `enterprise-f1` (the profile the rbw
-       shim picks for RBW_PROFILE=enterprise-f1). Empty, so not written, on a
+       `default`, rbw-enterprise-f1 is `enterprise-f1` (what
+       DYBW_PROFILE=enterprise-f1 picks). Empty, so not written, on a
        machine that decrypts neither. */ -}}
 {{- $profiles := list }}
 {{- if .decryptPersonal }}
