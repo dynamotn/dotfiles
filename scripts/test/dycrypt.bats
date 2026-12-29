@@ -222,3 +222,19 @@ function run_resolve {
     assert_output "${DYCRYPT_DOTFILES_DIR}/secrets/data/test/common.yaml.age"
   done
 }
+
+@test "dycrypt::decrypt leaves the plaintext alone when the ciphertext is damaged" {
+  local plain cipher
+  plain="$(data_file big.txt)"
+  cipher="${plain}.age"
+  mkdir -p "$(dirname "${plain}")"
+  head -c 300000 /dev/zero > "${plain}"
+  dycrypt::encrypt test "${plain}" "${cipher}" false false
+  age -d -i "$(dybatpho::xdg_config_dir chezmoi)/test.key" "${cipher}" \
+    | age -e -i "$(dybatpho::xdg_config_dir chezmoi)/test.key" -o "${cipher}.bin"
+  head -c 200000 "${cipher}.bin" > "${cipher}"
+
+  run dycrypt::decrypt test "${cipher}" "${plain}" true
+  assert_failure
+  assert_equal "$(wc -c < "${plain}" | tr -d ' ')" 300000
+}

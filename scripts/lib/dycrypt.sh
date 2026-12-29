@@ -207,6 +207,10 @@ function dycrypt::decrypt {
     if dybatpho::is file "${plain}"; then
       dybatpho::dry_run chmod go= -- "${plain}"
     fi
+    # age writes as it goes, so a damaged file is found before the good
+    # plaintext is touched, and without a second copy of the secret.
+    dybatpho::dry_run age -d -i "${key}" -o /dev/null "${cipher}" \
+      || dybatpho::die "Cannot decrypt ${cipher}, ${plain} is left as it was"
     dybatpho::dry_run age -d -i "${key}" -o "${plain}" "${cipher}"
   )
 }
