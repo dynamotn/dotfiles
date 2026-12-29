@@ -571,11 +571,11 @@ function _project {
   local flags dir="${BATS_TEST_TMPDIR}/tree"
   for flags in -r -vr -rv -dR --recursive; do
     mkdir -p "${dir}/.git"
-    run _fishf 'function __caran_confirm; return 1; end; remove_file $argv' "${flags}" "${dir}"
+    run _fishf 'function __caran_confirm; return 1; end; remove_file $argv' -- "${flags}" "${dir}"
     assert_failure
     assert_exists "${dir}/.git" || fail "removed with ${flags}"
   done
-  run _fishf 'function __caran_confirm; return 1; end; remove_file $argv' -vrf "${dir}"
+  run _fishf 'function __caran_confirm; return 1; end; remove_file $argv' -- -vrf "${dir}"
   assert_success
   assert_not_exists "${dir}"
 }
@@ -589,10 +589,10 @@ function _project {
   chmod +x "${HOME}/.local/bin/prek"
   echo mine > "${repo}/.git/hooks/pre-commit"
   cd "${repo}" || return 1
-  run _fish "source '${FISH_DIR}/conf.d/auto.fish'; __auto_prek_install '${repo}'"
+  run _fishi "source '${FISH_DIR}/conf.d/auto.fish'; __auto_prek_install '${repo}'"
   assert_not_exists "${BATS_TEST_TMPDIR}/prek.log"
   rm "${repo}/.git/hooks/pre-commit"
-  run _fish "source '${FISH_DIR}/conf.d/auto.fish'; __auto_prek_install '${repo}'"
+  run _fishi "source '${FISH_DIR}/conf.d/auto.fish'; __auto_prek_install '${repo}'"
   assert_file_contains "${BATS_TEST_TMPDIR}/prek.log" "^install"
   assert_file_not_contains "${BATS_TEST_TMPDIR}/prek.log" "overwrite"
 }
