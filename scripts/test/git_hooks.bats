@@ -136,6 +136,10 @@ EOF
 @test "pre-commit accepts an edit elsewhere in a file that already held markers" {
   printf '%s HEAD\nmine\n%s other\n' "${OPEN}" "${CLOSE}" | stage "doc.txt"
   git -C "${REPO}" commit -q -m "doc"
+  git -C "${REPO}" mv doc.txt 'moved [1].txt'
+  run bash "${HOOK}"
+  assert_success
+  git -C "${REPO}" mv 'moved [1].txt' doc.txt
   printf 'title\n%s HEAD\nmine\n%s other\n' "${OPEN}" "${CLOSE}" | stage "doc.txt"
   run bash "${HOOK}"
   assert_success
@@ -184,4 +188,12 @@ EOF
   run bash "${HOOK}"
   assert_failure
   assert_output --partial 'a "b":2: [é].txt:1'
+}
+
+@test "pre-commit finds the markers with colors forced on" {
+  git -C "${REPO}" config color.ui always
+  printf '%s HEAD\n' "${OPEN}" | stage "a.txt"
+  run bash "${HOOK}"
+  assert_failure
+  assert_output --partial "a.txt:1"
 }

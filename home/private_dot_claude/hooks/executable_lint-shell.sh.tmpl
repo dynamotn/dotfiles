@@ -59,8 +59,8 @@ fi
 
 # The committed version is the baseline, each of its findings excusing one of
 # the edited file: first one with the same text after `path:line:col: `, then
-# one of the same rule on an unchanged line of code, as some messages change
-# with the code around them ("has 51 lines of code", "has 52 lines of code").
+# one on an unchanged line of code whose text differs in its numbers alone, as
+# some count the code around them ("has 51 lines of code", "has 52 lines").
 dir="$(dybatpho::path_dirname "${file}")"
 # The edited file may sit in a repository nobody vetted, whose own config
 # could name a program for git to run. Read only objects (no index, so no
@@ -81,7 +81,7 @@ fi
 new="$(awk '
   function text(s) { return sub(/^[^:]*:[0-9]+:[0-9]+: /, "", s) ? s : "" }
   function row(s) { sub(/^[^:]*:/, "", s); return s + 0 }
-  function code(t, src) { return (match(t, /\[[A-Z]+[0-9]+\]/) ? substr(t, RSTART, RLENGTH) : t) SUBSEP src }
+  function code(t, src) { gsub(/[0-9]+/, "#", t); return t SUBSEP src }
   part == 1 { if ((t = text($0)) != "") { old[++n] = t; at[n] = row($0); same[t]++ } next }
   part == 2 { before[FNR] = $0; next }
   part == 3 { if ((t = text($0)) != "") { now[++m] = $0; is[m] = t } next }

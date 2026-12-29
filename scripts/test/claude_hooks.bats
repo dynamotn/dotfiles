@@ -137,6 +137,18 @@ function _legacy_repo {
   assert_success
 }
 
+@test "lint-shell hook reports a new finding on a line that already had one of its kind" {
+  _require_dyshellint
+  _legacy_repo
+  local repo="${WORK}/repo"
+  printf '#!/usr/bin/env bash\ny=1\necho "${x} ${y}"\n' > "${repo}/vars.sh"
+  git -C "${repo}" add vars.sh
+  git -C "${repo}" -c user.name=t -c user.email=t@t commit -qm vars
+  printf '#!/usr/bin/env bash\nx=1\necho "${x} ${y}"\n' > "${repo}/vars.sh"
+  _run_hook "${repo}/vars.sh"
+  [[ "${stderr}" == *"y is referenced"* ]] || fail "new finding missing: ${stderr}"
+}
+
 @test "lint-shell hook never runs a program the edited repo's git config names" {
   _require_dyshellint
   _legacy_repo

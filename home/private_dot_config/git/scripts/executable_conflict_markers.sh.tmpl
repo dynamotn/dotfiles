@@ -35,26 +35,35 @@ while IFS= read -r -d '' path \
 done < <(git check-attr -z conflict-markers -- "${staged[@]}")
 ((${#candidates[@]} > 0)) || exit 0
 
+# Every marker in the staged files, by `path:line`.
+declare -A markers=()
+places=()
+while IFS= read -r -d '' path && IFS= read -r -d '' number && IFS= read -r content; do
+  places+=("${path}:${number}")
+  markers["${path}:${number}"]="${content}"
+done < <(git grep --cached --no-color --no-column -I -n -z -E -e "${MARKER_PATTERN}" -- "${candidates[@]}" || true)
+((${#places[@]} > 0)) || exit 0
+
 # git itself tells which lines the commit adds hold a marker of the size set
 # for the file. Lines a merge brings from the other branch are not new either.
 bases=(HEAD)
 ! git rev-parse -q --verify MERGE_HEAD > /dev/null || bases+=(MERGE_HEAD)
 git rev-parse -q --verify HEAD > /dev/null || bases=("$(git hash-object -t tree /dev/null)")
 
-conflicts=()
-while IFS= read -r -d '' path; do
+for base in "${bases[@]}"; do
   declare -A added=()
-  for base in "${bases[@]}"; do
-    while IFS= read -r line; do
-      [[ "${line}" =~ :([0-9]+):\ leftover\ conflict\ marker ]] || continue
-      added["${BASH_REMATCH[1]}"]+=x
-    done < <(LC_ALL=C git diff --cached --no-ext-diff --no-color --check "${base}" -- ":(literal)${path}" || true)
-  done
   while IFS= read -r line; do
-    seen="${added["${line%%:*}"]-}"
-    ((${#seen} < ${#bases[@]})) || conflicts+=("${path}:${line}")
-  done < <(git grep --cached --no-color -h -I -n -E -e "${MARKER_PATTERN}" -- ":(literal)${path}" || true)
-done < <(git grep --cached -z -l -I -E -e "${MARKER_PATTERN}" -- "${candidates[@]}" || true)
+    [[ ! "${line}" =~ ^(.*:[0-9]+):\ leftover\ conflict\ marker ]] || added["${BASH_REMATCH[1]}"]=1
+  done < <(LC_ALL=C git diff --cached -M --no-ext-diff --no-color --check "${base}" || true)
+  for place in "${places[@]}"; do
+    [[ -n "${added["${place}"]-}" ]] || markers["${place}"]=""
+  done
+done
+
+conflicts=()
+for place in "${places[@]}"; do
+  [[ -z "${markers["${place}"]-}" ]] || conflicts+=("${place}:${markers["${place}"]}")
+done
 
 if ((${#conflicts[@]} > 0)); then
   dybatpho::error "Unresolved merge conflicts at these lines:"
