@@ -16,10 +16,15 @@ gentoo:
     - name: sys-auth/pam_u2f
   hook:
     after: &pamu2fgen |-
-      yubico_dir="$(dybatpho::path_join "$HOME" ".config" "Yubico")"
-      if [ ! -d "$yubico_dir" ]; then
-        mkdir -p "$yubico_dir"
-        pamu2fcfg > "$(dybatpho::path_join "$yubico_dir" "u2f_keys")" | :
+      u2f_keys="$(dybatpho::path_join "$HOME" ".config" "Yubico" "u2f_keys")"
+      if [ ! -s "$u2f_keys" ]; then
+        mkdir -p "$(dybatpho::path_dirname "$u2f_keys")"
+        if pamu2fcfg > "$u2f_keys.new"; then
+          mv "$u2f_keys.new" "$u2f_keys"
+        else
+          rm -f "$u2f_keys.new"
+          dybatpho::warn "No security key was registered; plug one in and install pam-u2f again"
+        fi
       fi
 arch:
   packages:

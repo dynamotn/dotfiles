@@ -133,7 +133,7 @@ hook:
     dybatpho::create_temp "exec_file" ".sh"
     cat <<EOF > "$exec_file"
     #!/bin/bash
-    exec "$browser_bin" "$@"
+    exec "$browser_bin" "\$@"
     EOF
     sudo install -m755 "$exec_file" /usr/bin/zen-browser
     mkdir -p "$(dybatpho::path_dirname "$local_bin_path")"
