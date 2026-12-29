@@ -10,5 +10,7 @@ case "${1-}" in
   ci) shift && exec bun install --frozen-lockfile "$@" ;;
   uninstall | un | rm | remove) shift && exec bun remove "$@" ;;
   exec | x) shift && exec bunx --bun "$@" ;;
+  # `bun test` is its own test runner, not the script of the package.
+  test | tst | t) shift && exec bun run test "$@" ;;
   *) exec bun "$@" ;;
 esac
