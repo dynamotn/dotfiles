@@ -21,6 +21,8 @@ dybatpho::register_common_handlers
 {{- range .decryptEnterprise }}
 # secrets hash: {{ printf "../secrets/data/enterprise-%s/common.yaml.age" . | joinPath $.chezmoi.sourceDir | include | sha256sum }}
 {{- end }}
+{{- /* Changes once the user manager is there, so an apply without one runs again */}}
+# systemd user manager: {{ if stat (printf "/run/user/%s/systemd/private" .chezmoi.uid) }}yes{{ else }}no{{ end }}
 
 dybatpho::header "Start rclone"
 rclone_conf="{{ $rcloneConf }}"

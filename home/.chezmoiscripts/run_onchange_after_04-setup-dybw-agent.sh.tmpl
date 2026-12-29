@@ -24,6 +24,8 @@ fi
 
 dybatpho::header "Start the dybw agent"
 {{-   if eq .initSystem "systemd" }}
+{{- /* Changes once the user manager is there, so an apply without one runs again */}}
+# systemd user manager: {{ if stat (printf "/run/user/%s/systemd/private" .chezmoi.uid) }}yes{{ else }}no{{ end }}
 init_system::enable_systemd_user_units dybw-agent.service
 {{-   else }}
 plist="$(dybatpho::path_join "${HOME}" "Library" "LaunchAgents" "org.dybw.agent.plist")"

@@ -21,6 +21,8 @@ dybatpho::register_common_handlers
 # units hash: {{ join "\n" $units | sha256sum }}
 
 {{- if eq .initSystem "systemd" }}
+{{- /* Changes once the user manager is there, so an apply without one runs again */}}
+# systemd user manager: {{ if stat (printf "/run/user/%s/systemd/private" .chezmoi.uid) }}yes{{ else }}no{{ end }}
 
 dybatpho::header "Schedule DyBrain jobs"
 init_system::enable_systemd_user_units

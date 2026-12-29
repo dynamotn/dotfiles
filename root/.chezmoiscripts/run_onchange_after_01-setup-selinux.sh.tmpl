@@ -7,6 +7,8 @@
 # module source or this script changes.
 . "{{ .chezmoi.sourceDir }}/../scripts/lib/dybatpho/init.sh"
 dybatpho::register_common_handlers
+# scz keeps the PATH of the user, which may have no sbin.
+PATH="${PATH}:/usr/sbin:/sbin"
 
 dybatpho::header "Setup SELinux"
 # module hash: {{ include "etc/selinux/local/dotfiles.te" | sha256sum }}
