@@ -304,13 +304,17 @@
   and deny rules with a `*` inside (`git log --output`, `git commit -F`,
   `--no-verify`). Allowed knowing that, in a repository whose .git/config or
   hooks a sandboxed command can write, status and ls-files can run a clean
-  filter, `log -p` a textconv, and commit a hook. `git branch` only lists:
-  `-f` and `-d --force` would dodge the `branch -D` ask rule.
+  filter, `log -p` a textconv, and commit a hook.
+  The rtk hook answers "allow" itself for a command it rewrites, and reads
+  an exact rule as a prefix: `git branch` would also allow `git branch -f`
+  and `git stash list` its --output. So an exact rule is only for a command
+  rtk leaves alone (`git remote`), and of `git branch` only --show-current
+  is here, which ignores whatever follows it.
 */ -}}
 {{- $allow := $perms.allow -}}
 {{- range list "git status *" "git log *" "git add *" "git commit *"
-      "git ls-files *" "git submodule status *" "git remote -v" "git stash list"
-      "git branch" "git branch --show-current" "git branch -a" "git branch -vv" }}
+      "git ls-files *" "git submodule status *" "git remote -v"
+      "git branch --show-current" }}
 {{-   $allow = concat $allow (list (printf "Bash(%s)" .) (printf "Bash(rtk %s)" .)) -}}
 {{- end -}}
 {{- $_ := set $perms "allow" $allow -}}
