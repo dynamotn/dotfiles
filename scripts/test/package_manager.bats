@@ -21,7 +21,7 @@ setup() {
 
   run package_manager::add_apt_repo sample https://packages.example stable main ABCD1234
   assert_success
-  assert_output --partial '/etc/apt/trusted.gpg.d/sample.gpg'
+  assert_output --partial '/etc/apt/keyrings/sample.gpg'
   assert_output --partial '/etc/apt/sources.list.d/sample.list'
   run cat "${url_file}"
   assert_output 'https://keyserver.ubuntu.com/pks/lookup?op=get&options=mr&search=0xABCD1234'
@@ -345,6 +345,46 @@ EOF
   assert_success
   assert_output --partial 'myrepo'
   assert_output --partial 'emaint sync'
+}
+
+@test "package_manager::add_overlay syncs again when the first sync left no repository" {
+  export DRY_RUN='true'
+  local synced=1
+  eval "_real_is () $(declare -f dybatpho::is | tail -n +2)"
+  function dybatpho::is {
+    case "$2" in
+      /etc/portage/repos.conf/*) return 0 ;;
+      /var/db/repos/myrepo/.git) return "${synced}" ;;
+      *) _real_is "$@" ;;
+    esac
+  }
+  run package_manager::add_overlay myrepo https://example.com/myrepo.git
+  assert_output --partial 'emaint sync'
+  refute_output --partial 'repos.conf'
+  synced=0
+  run package_manager::add_overlay myrepo https://example.com/myrepo.git
+  assert_success
+  refute_output --partial 'emaint sync'
+}
+
+@test "package_manager::add_apt_repo moves a key out of trusted.gpg.d" {
+  export DRY_RUN='true'
+  local moved=0
+  eval "_real_is () $(declare -f dybatpho::is | tail -n +2)"
+  function dybatpho::is { [[ "$1:$2" == file:/etc/apt/sources.list.d/sample.list ]] || _real_is "$@"; }
+  function grep {
+    [[ "$*" != *trusted.gpg.d* ]] || return "${moved}"
+    command grep "$@"
+  }
+  function dybatpho::curl_download { printf 'key\n' > "$2"; }
+  run package_manager::add_apt_repo sample https://packages.example stable main ABCD1234
+  assert_success
+  assert_output --partial '/etc/apt/keyrings/sample.gpg'
+  assert_output --partial 'rm -f /etc/apt/trusted.gpg.d/sample.gpg'
+  moved=1
+  run package_manager::add_apt_repo sample https://packages.example stable main ABCD1234
+  assert_success
+  refute_output --partial 'keyrings'
 }
 
 @test "package_manager::add_fdroid_repo calls fdroidcl repo add in dry-run mode" {

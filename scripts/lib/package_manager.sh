@@ -316,6 +316,9 @@ sync-type = git
 sync-uri = ${url}
 EOF
     dybatpho::privilege_run -- install -m 0644 "${repo_conf}" "/etc/portage/repos.conf/${name}.conf"
+  fi
+  # Not only after writing the file: a first sync that failed is tried again.
+  if ! dybatpho::is dir "/var/db/repos/${name}/.git"; then
     dybatpho::privilege_run -- emaint sync --yes --repo "${name}" || dybatpho::die "Failed to sync repository ${name}"
   fi
 }
@@ -334,8 +337,13 @@ function package_manager::add_apt_repo {
   local apt_dir="/etc/apt"
   local path gpg_path
   path="$(dybatpho::path_join "${apt_dir}" "sources.list.d" "${name}.list")"
-  gpg_path="$(dybatpho::path_join "${apt_dir}" "trusted.gpg.d" "${name}.gpg")"
-  if ! dybatpho::is file "${path}"; then
+  gpg_path="$(dybatpho::path_join "${apt_dir}" "keyrings" "${name}.gpg")"
+  # A key in trusted.gpg.d is trusted for every repository, not only its own.
+  local old_gpg_path=""
+  if dybatpho::is file "${path}" && grep -F "${apt_dir}/trusted.gpg.d/${name}.gpg" "${path}" > /dev/null; then
+    old_gpg_path="${apt_dir}/trusted.gpg.d/${name}.gpg"
+  fi
+  if ! dybatpho::is file "${path}" || [[ -n "${old_gpg_path}" ]]; then
     dybatpho::debug "Adding repository ${name}."
     if ! [[ "${key}" =~ ^https://.* ]]; then
       key="https://keyserver.ubuntu.com/pks/lookup?op=get&options=mr&search=0x${key#0x}"
@@ -354,10 +362,12 @@ function package_manager::add_apt_repo {
     fi
     # `install` rather than `cp`: temp files are 0600, and apt run as a normal
     # user must still read both files.
+    dybatpho::privilege_run -- install -d -m 0755 "${apt_dir}/keyrings"
     dybatpho::privilege_run -- install -m 0644 "${temp_key}" "${gpg_path}"
     dybatpho::create_temp repo_list ".list"
     printf '%s\n' "deb [signed-by=${gpg_path}] ${url} ${suite} ${components}" > "${repo_list}"
     dybatpho::privilege_run -- install -m 0644 "${repo_list}" "${path}"
+    [[ -z "${old_gpg_path}" ]] || dybatpho::privilege_run -- rm -f "${old_gpg_path}"
   else
     dybatpho::debug "Repository ${name} already exists, skipping."
   fi
