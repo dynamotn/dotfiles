@@ -74,6 +74,12 @@ STUB
   assert_output --partial "END dotfiles:sample"
   assert [ ! -e "${CRONTAB_WRITES}" ]
 
+  printf '%s\n' '# BEGIN dotfiles:sample' 'mine' '# BEGIN dotfiles:sample' '# END dotfiles:sample' \
+    > "${CRONTAB_FILE}"
+  run cron::set_block sample <<< 'new'
+  assert_failure
+  assert [ ! -e "${CRONTAB_WRITES}" ]
+
   printf '%s\n' '# BEGIN dotfiles:sample' '# END dotfiles:sample' > "${CRONTAB_FILE}"
   run cron::set_block sample <<< 'new'
   assert_success
