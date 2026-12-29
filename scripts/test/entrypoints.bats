@@ -79,6 +79,8 @@ function assert_entrypoint_help {
 # A ddcutil that logs every call and answers like two monitors on a bus that
 # also has a device which is not one; monitor 3 never answers
 function stub_ddcutil {
+  # There the script drives the real monitor through m1ddc instead.
+  [[ "$(uname)" != "Darwin" ]] || skip "ddcutil is for Linux"
   export DDCUTIL_LOG="${BATS_TEST_TMPDIR}/ddcutil.log"
   : > "${DDCUTIL_LOG}"
   cat > "${HOME}/.local/bin/ddcutil" << 'STUB'
