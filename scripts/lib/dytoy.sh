@@ -1144,6 +1144,11 @@ function dytoy::install_shell_tool {
 #######################################
 function dytoy::run_method {
   dybatpho::expect_args METHOD -- "$@"
+  # Only a download has files to list; the others would install.
+  if dybatpho::is true "${LIST_CONTENTS:-false}" && [[ "${METHOD}" != "binary" ]]; then
+    dybatpho::debug "Skip ${METHOD} tools, --list only lists downloads"
+    return 0
+  fi
   case "${METHOD}" in
     os)
       if [[ -z "${DYTOY_OS:-}" ]]; then

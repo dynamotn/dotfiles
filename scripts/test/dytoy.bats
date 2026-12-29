@@ -1212,3 +1212,13 @@ EOF2
   run cat "${output_file}"
   assert_output $'first:true\nfirst:false'
 }
+
+@test "dytoy::run_method installs nothing in list mode" {
+  function dytoy::iterate { touch "${HOME}/ran"; }
+  export LIST_CONTENTS="true"
+  local method
+  for method in os shell mise; do
+    DYTOY_OS=macos dytoy::run_method "${method}"
+    assert_not_exists "${HOME}/ran"
+  done
+}
