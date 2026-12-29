@@ -13,6 +13,7 @@ on:
       - scripts/pins.sh
       - scripts/lib/pins.sh
       - home/.chezmoitemplates/dytoy/age.yaml.tmpl
+      - home/.chezmoitemplates/dytoy/bandwhich.yaml.tmpl
       - home/.chezmoiexternals/*.tmpl
       - home/.chezmoiscripts/run_once_after_03-setup-tridactyl.sh.tmpl
       - .github/workflows/pins.yml
