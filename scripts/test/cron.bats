@@ -66,3 +66,15 @@ STUB
   assert_output --partial 'Operation not permitted'
   assert [ ! -e "${CRONTAB_WRITES}" ]
 }
+
+@test "cron::set_block refuses a block that lost its end marker" {
+  printf '%s\n' '# BEGIN dotfiles:sample' 'old' '5 * * * * mine' > "${CRONTAB_FILE}"
+  run cron::set_block sample <<< 'new'
+  assert_failure
+  assert_output --partial "END dotfiles:sample"
+  assert [ ! -e "${CRONTAB_WRITES}" ]
+
+  printf '%s\n' '# BEGIN dotfiles:sample' '# END dotfiles:sample' > "${CRONTAB_FILE}"
+  run cron::set_block sample <<< 'new'
+  assert_success
+}

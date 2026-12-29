@@ -25,6 +25,11 @@ function cron::set_block {
     current=""
   fi
 
+  # Without its end, the block would swallow every line after it.
+  awk -v b="${begin}" -v e="${end}" \
+    '$0 == b { open = 1 } $0 == e { open = 0 } END { exit open }' <<< "${current}" \
+    || dybatpho::die "The crontab has no line '${end}' after '${begin}': add it back first"
+
   local wanted
   wanted="$(
     if [[ -n "${current}" ]]; then
