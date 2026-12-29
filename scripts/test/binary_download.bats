@@ -554,3 +554,18 @@ function _inode {
   assert_success
   assert_file_exist "${BATS_TEST_TMPDIR}/out/sample"
 }
+
+@test "binary_download::download_and_extract only lists in list mode" {
+  function dybatpho::curl_download { printf 'new\n' > "$2"; }
+  function dytoy::run_hook { echo hook >> "${HOME}/hooks"; }
+  export LIST_CONTENTS="true"
+  printf 'old\n' > "${HOME}/.local/bin/sample"
+  chmod 755 "${HOME}/.local/bin/sample"
+
+  run binary_download::download_and_extract sample "${HOME}/.local/bin" https://example.com/sample 1.0
+  assert_success
+  assert_output --partial "sample"
+  assert_equal "$(< "${HOME}/.local/bin/sample")" old
+  assert [ -x "${HOME}/.local/bin/sample" ]
+  assert_not_exists "${HOME}/hooks"
+}

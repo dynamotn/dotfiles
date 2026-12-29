@@ -488,7 +488,8 @@ function dytoy::iterate {
       fi
       # A part left out, such as a store that cannot be reached now, is tried
       # again by the next run instead of being remembered as installed.
-      if dybatpho::is true "${__DYTOY_SKIPPED}"; then
+      # A listed one was not installed at all.
+      if dybatpho::is true "${__DYTOY_SKIPPED}" || dybatpho::is true "${LIST_CONTENTS:-false}"; then
         continue
       fi
       printf 'done\n' | DYBATPHO_CACHE_NAMESPACE=dytoy dybatpho::cache_set "${__dytoy_iterate_state}"

@@ -296,17 +296,10 @@ function __binary_download_copy_selection {
 # @arg $4 string Version of tool
 # @arg $5 string Layout of the copy, `tree` to keep the stripped path, `flat` to drop it
 # @arg $6 boolean If true, rename the first extracted entry to the command name
-# @env LIST_CONTENTS boolean If true, list contents of archive instead of extracting
 #######################################
 function __binary_download_extract_archive {
   local name path location version layout rename_first
   dybatpho::expect_args name path location version layout rename_first -- "$@"
-  if dybatpho::is true "${LIST_CONTENTS}"; then
-    dybatpho::debug "Listing archive contents via dybatpho::archive_list"
-    dybatpho::dry_run dybatpho::archive_list "${path}"
-    return 0
-  fi
-
   local temp_dir
   dybatpho::create_temp_dir temp_dir
   dybatpho::debug "Extracting archive to temp dir via dybatpho::archive_extract"
@@ -368,7 +361,7 @@ function __binary_download_extract_single_file {
 # @arg $3 string URL of file
 # @arg $4 string Version of tool
 # @arg $5 string (optional) SHA256 checksum filename pattern (already version-substituted)
-# @env LIST_CONTENTS boolean If false, grant execute permission extracted file
+# @env LIST_CONTENTS boolean If true, only list what the download holds
 #######################################
 function binary_download::download_and_extract {
   local name location url version
@@ -383,6 +376,17 @@ function binary_download::download_and_extract {
 
   if ! dybatpho::string_is_blank "${sha256_asset}"; then
     binary_download::verify_sha256 "${name}" "${temp_file}" "${url}" "${sha256_asset}"
+  fi
+
+  # Listing changes nothing: no hook, and no command put in place.
+  if dybatpho::is true "${LIST_CONTENTS}"; then
+    case "${temp_file}" in
+      *.tar.gz | *.tar.xz | *.tar.bz2 | *.tar.zst | *.tar | *.zip)
+        dybatpho::dry_run dybatpho::archive_list "${temp_file}"
+        ;;
+      *) printf '%s\n' "${name}" ;;
+    esac
+    return 0
   fi
 
   dytoy::run_hook "${name}" before "" "${version}"
@@ -404,9 +408,7 @@ function binary_download::download_and_extract {
       dybatpho::dry_run mv "${temp_file}" "${output_path}"
       ;;
   esac
-  if ! dybatpho::is true "${LIST_CONTENTS}"; then
-    dybatpho::dry_run chmod +x "${output_path}"
-  fi
+  dybatpho::dry_run chmod +x "${output_path}"
 
   # A tool whose after-hook stops the run (a `setcap` refused) must not look
   # installed: the next run would find the command and never run the hook.
