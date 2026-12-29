@@ -57,6 +57,9 @@
 .local/share/tmux
 
 # Replaced by calling dybw itself, without its rbw shim.
+{{- /* On Linux this may still be the real rbw: keep it until dybw is there */}}
+{{- if stat (printf "%s/bin/dybw" (includeTemplate "dybw/root.tmpl" .)) }}
 .local/bin/rbw
+{{- end }}
 .local/bin/rbw-pick
 .config/fish/completions/rbw.fish

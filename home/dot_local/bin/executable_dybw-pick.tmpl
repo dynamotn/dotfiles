@@ -94,7 +94,8 @@ function _pick {
   # The id is what dybw gets asked for afterwards: names repeat across folders
   # and accounts, ids don't
   local listing
-  listing="$(dybw list --fields id,name,user,folder)"
+  # `dybw list` keeps the vault's order, so sort by name
+  listing="$(dybw list --fields id,name,user,folder | LC_ALL=C sort -t $'\t' -k2,2)"
   local -a ids=() lines=()
   local id name user folder line
   while IFS=$'\t' read -r id name user folder; do
