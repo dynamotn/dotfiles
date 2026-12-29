@@ -118,14 +118,54 @@ policy:
     allow:
       - "Bash(git wt *)"
       - "Bash(rtk git wt *)"
-      # No read-only git, chezmoi, dyai or mise rule on purpose: those tools run
-      # outside the sandbox, and a sandboxed agent can plant what makes them
-      # act (a textconv in .git/config, a chezmoi template, a mise.toml), or
-      # read past the sandbox with them (`git diff --no-index ~/.ssh/...`).
+      # No blanket read-only git, chezmoi, dyai or mise rule on purpose: those
+      # tools run outside the sandbox, and a sandboxed agent can plant what
+      # makes them act (a textconv in .git/config, a chezmoi template, a
+      # mise.toml), or read past the sandbox with them
+      # (`git diff --no-index ~/.ssh/...`). So `git diff`, `show`, `cat-file`
+      # and `fetch` (--upload-pack runs a command) still ask, and so does
+      # `git -C <dir> ...`: a rule with a wildcard before the subcommand
+      # would also match `git -C x push origin status y`. `rev-list` and
+      # `check-ignore` ask too: --output empties any file, --stdin reads one.
+      # Only what is safe as a bare prefix is listed here, since that is all
+      # the other agents can carry; Claude's settings.json.tmpl adds the
+      # rules that lean on an exact match or on an ask or deny rule below.
+      # Git plumbing that prints refs and paths and takes no file to write.
+      - "Bash(git rev-parse *)"
+      - "Bash(rtk git rev-parse *)"
+      - "Bash(git merge-base *)"
+      - "Bash(rtk git merge-base *)"
+      - "Bash(git ls-tree *)"
+      - "Bash(rtk git ls-tree *)"
+      - "Bash(git worktree list *)"
+      - "Bash(rtk git worktree list *)"
+      - "Bash(git remote get-url *)"
+      - "Bash(rtk git remote get-url *)"
+      # Reading a CI run; `gh run *` would also cancel, rerun and delete one.
+      - "Bash(gh run list *)"
+      - "Bash(gh run view *)"
+      - "Bash(gh run watch *)"
       # The vault's read-only lookups: the server hides its sensitive notes itself.
       - "mcp__dybrain__read"
       - "mcp__dybrain__similar"
       - "mcp__dybrain__find"
+      - "mcp__dybrain__search"
+      - "mcp__dybrain__lookup"
+      - "mcp__dybrain__list_notes"
+      - "mcp__dybrain__links"
+      - "mcp__dybrain__backlinks"
+      # The two writes ai/second-brain.md.tmpl asks for: each only adds text.
+      - "mcp__dybrain__append_daily"
+      - "mcp__dybrain__capture_fleeting"
+      # Looking at a crew changes nothing; what acts on one is in ask below.
+      - "mcp__dyai__ls"
+      - "mcp__dyai__crew_board"
+      - "mcp__dyai__crew_tasks"
+      - "mcp__dyai__crew_inbox"
+      - "mcp__dyai__crew_logs"
+      - "mcp__dyai__crew_fleet"
+      - "mcp__claude_ai_Gitlab_Brain__get_work_item"
+      - "mcp__claude_ai_Gitlab_Brain__list_work_items"
     ask:
       - "Bash(git push)"
       - "Bash(git push:*)"
@@ -143,6 +183,26 @@ policy:
       - "Bash(rtk git stash drop:*)"
       - "Bash(git stash clear:*)"
       - "Bash(rtk git stash clear:*)"
+      # Claude allows `git add *` and `git commit *` (settings.json.tmpl), and
+      # these options read a file of the agent's choosing from outside the
+      # sandbox: a message taken from ~/.ssh shows up in `git log`.
+      # shortcut: -F or -t inside a cluster (`-aF`) is not matched.
+      - "Bash(git commit -F *)"
+      - "Bash(rtk git commit -F *)"
+      - "Bash(git commit * -F *)"
+      - "Bash(rtk git commit * -F *)"
+      - "Bash(git commit *--fil*)"
+      - "Bash(rtk git commit *--fil*)"
+      - "Bash(git commit -t *)"
+      - "Bash(rtk git commit -t *)"
+      - "Bash(git commit * -t *)"
+      - "Bash(rtk git commit * -t *)"
+      - "Bash(git commit *--te*)"
+      - "Bash(rtk git commit *--te*)"
+      - "Bash(git commit *--pathspec-f*)"
+      - "Bash(rtk git commit *--pathspec-f*)"
+      - "Bash(git add *--pathspec-f*)"
+      - "Bash(rtk git add *--pathspec-f*)"
       # They run any command line, past every rule matched on its prefix; a
       # leading global flag (`rtk -v run ...`) would dodge the named ones.
       - "Bash(rtk run *)"
@@ -238,6 +298,23 @@ policy:
       - "Bash(rtk git commit --no-gpg-sign*)"
       - "Bash(git -c commit.gpgsign=false *)"
       - "Bash(rtk git -c commit.gpgsign=false *)"
+      # Claude allows `git commit *`, so the flag is refused wherever it stands,
+      # and so is skipping the hooks, down to the shortest spelling git takes.
+      # shortcut: -n inside a cluster (`-nm`) is not matched, since a pattern
+      # for it would refuse most messages; the post-commit hook is what is left.
+      - "Bash(git commit *--no-g*)"
+      - "Bash(rtk git commit *--no-g*)"
+      - "Bash(git commit *--no-veri*)"
+      - "Bash(rtk git commit *--no-veri*)"
+      - "Bash(git commit -n *)"
+      - "Bash(rtk git commit -n *)"
+      - "Bash(git commit * -n *)"
+      - "Bash(rtk git commit * -n *)"
+      # Claude allows `git log *`, and --output would write a file of the
+      # agent's choosing from outside the sandbox.
+      # shortcut: a quoted spelling (--o'utput') is not matched.
+      - "Bash(git log *--ou*)"
+      - "Bash(rtk git log *--ou*)"
       # Sentinel for `dyai selftest`: a harmless command each agent must refuse.
       - "Bash(dyai-selftest-probe deny *)"
     # --dangerously-skip-permissions would skip every ask rule above; auto

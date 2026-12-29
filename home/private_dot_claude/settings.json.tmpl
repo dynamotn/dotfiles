@@ -295,6 +295,25 @@
 {{-   range $perms.ask }}{{ if not (has . (list "Bash(rm -rf *)" "Bash(rm -fr *)")) }}{{ $ask = append $ask . }}{{ end }}{{ end -}}
 {{-   $_ := set $perms "ask" $ask -}}
 {{- end -}}
+{{- /*
+  Git rules for Claude alone, each in both spellings (the rtk hook rewrites
+  `git status` to `rtk git status`, which Claude no longer knows as
+  read-only). They are not in the shared policy because the other agents
+  match a rule as a bare prefix and cannot carry what keeps these in check:
+  the exact matches (`git remote -v`, not `git remote -v add`), and the ask
+  and deny rules with a `*` inside (`git log --output`, `git commit -F`,
+  `--no-verify`). Allowed knowing that, in a repository whose .git/config or
+  hooks a sandboxed command can write, status and ls-files can run a clean
+  filter, `log -p` a textconv, and commit a hook. `git branch` only lists:
+  `-f` and `-d --force` would dodge the `branch -D` ask rule.
+*/ -}}
+{{- $allow := $perms.allow -}}
+{{- range list "git status *" "git log *" "git add *" "git commit *"
+      "git ls-files *" "git submodule status *" "git remote -v" "git stash list"
+      "git branch" "git branch --show-current" "git branch -a" "git branch -vv" }}
+{{-   $allow = concat $allow (list (printf "Bash(%s)" .) (printf "Bash(rtk %s)" .)) -}}
+{{- end -}}
+{{- $_ := set $perms "allow" $allow -}}
 {{- /* The shared approval stance, in Claude's name for it. */ -}}
 {{- with get (dict "accept-edits" "acceptEdits") ($d.policy.approval | default "") }}{{ $_ := set $perms "defaultMode" . }}{{ end -}}
 {{- $wt := .chezmoi.workingTree -}}
