@@ -50,6 +50,8 @@ dybatpho::success "Schedule DyBrain jobs"
 # OpenRC, runit and the like have no user timers: a crontab block runs the jobs
 # at the times of the systemd timers. Unlike `Persistent=true`, cron does not
 # catch up a run missed while the machine was off.
+{{- /* Changes once crontab is installed, so an apply that found none runs again */}}
+# crontab installed: {{ if lookPath "crontab" }}yes{{ else }}no{{ end }}
 if ! dybatpho::is command crontab; then
   dybatpho::warn "crontab is not installed, run dybrain-tend by hand"
   exit 0

@@ -10,6 +10,8 @@ dybatpho::register_common_handlers
 {{- $fishSource := joinPath .chezmoi.sourceDir "private_dot_config/fish" }}
 # plugins hash: {{ joinPath $fishSource "plugins.list.tmpl" | include | sha256sum }}
 # setup hash: {{ joinPath $fishSource "setup.fish" | include | sha256sum }}
+{{- /* Changes once fish is installed, so an apply that found none runs again */}}
+# fish installed: {{ if lookPath "fish" }}yes{{ else }}no{{ end }}
 
 if ! dybatpho::is command fish; then
   dybatpho::warn "fish is not installed, skip setting up fish shell"

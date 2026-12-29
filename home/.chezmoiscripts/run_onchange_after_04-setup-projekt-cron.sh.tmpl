@@ -11,6 +11,8 @@ dybatpho::register_common_handlers
 . "{{ .chezmoi.sourceDir }}/../scripts/lib/cron.sh"
 
 {{- if ne .kind "container" }}
+{{- /* Changes once crontab is installed, so an apply that found none runs again */}}
+# crontab installed: {{ if lookPath "crontab" }}yes{{ else }}no{{ end }}
 
 if ! dybatpho::is command crontab; then
   dybatpho::warn "crontab is not installed, skip scheduling projekt"

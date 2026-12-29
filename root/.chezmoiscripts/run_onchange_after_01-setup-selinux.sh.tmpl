@@ -10,6 +10,8 @@ dybatpho::register_common_handlers
 
 dybatpho::header "Setup SELinux"
 # module hash: {{ include "etc/selinux/local/dotfiles.te" | sha256sum }}
+{{- /* Changes once SELinux is on, so an apply that found it off runs again */}}
+# SELinux enabled: {{ if and (stat "/sys/fs/selinux/enforce") (or (lookPath "semanage") (stat "/usr/sbin/semanage")) }}yes{{ else }}no{{ end }}
 
 if ! dybatpho::is command semanage || ! selinuxenabled; then
   dybatpho::warn "SELinux is not enabled, skipping"
