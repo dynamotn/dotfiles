@@ -11,6 +11,19 @@
 # shellcheck shell=bash
 
 #######################################
+# @description Whether a backend is still starting. An older pid file says
+# nothing: after a reboot its number may belong to any other process.
+# @arg $1 string Pid file of the backend
+# @exitcode 0 Its process runs and was started in the last five minutes
+#######################################
+function mcp_share::is_starting {
+  local pid_file
+  dybatpho::expect_args pid_file -- "$@"
+  dybatpho::pid_file_is_running "${pid_file}" \
+    && [[ -n "$(find "${pid_file}" -mmin -5 2> /dev/null)" ]]
+}
+
+#######################################
 # @description Make sure a shared backend answers, starting one if none does
 # @arg $1 string State directory for the lock, pid and log files
 # @arg $2 number Seconds to wait for a backend this call starts
@@ -37,7 +50,7 @@ function mcp_share::ensure_server {
     || return 1
   # A backend still loading has not opened its socket yet: the pid file
   # keeps a later session from starting a second one beside it.
-  if ! "${probe}" 0 && ! dybatpho::pid_file_is_running "${pid_file}"; then
+  if ! "${probe}" 0 && ! mcp_share::is_starting "${pid_file}"; then
     dybatpho::background_run mcp_share_server "$@" "${log}"
     local pid
     pid="$(dybatpho::background_pid mcp_share_server)"
@@ -46,7 +59,7 @@ function mcp_share::ensure_server {
   # A slow start still counts, as long as it ends before the agent gives up
   # on an MCP server (30s).
   local status=0
-  "${probe}" "${wait}" || dybatpho::pid_file_is_running "${pid_file}" || status=1
+  "${probe}" "${wait}" || mcp_share::is_starting "${pid_file}" || status=1
   # Released before the caller execs: exec keeps this pid, so a lock still
   # held would look owned by a live process for the whole session.
   dybatpho::lock_release "${lock}"

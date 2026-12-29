@@ -53,3 +53,15 @@ function _serve {
   run mcp_share::ensure_server "${STATE}" 1 _probe _crash
   assert_failure
 }
+
+@test "mcp_share starts a backend when an old pid file names an unrelated process" {
+  mkdir -p "${STATE}"
+  sleep 60 &
+  local other=$!
+  printf '%s\n' "${other}" > "${STATE}/serve.pid"
+  touch -t 202001010000 "${STATE}/serve.pid"
+  run mcp_share::ensure_server "${STATE}" 5 _probe _serve 0
+  kill "${other}"
+  assert_success
+  assert_exists "${HOME}/ready"
+}
