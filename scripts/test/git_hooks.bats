@@ -132,3 +132,56 @@ EOF
   run bash "${HOOK}"
   assert_success
 }
+
+@test "pre-commit accepts an edit elsewhere in a file that already held markers" {
+  printf '%s HEAD\nmine\n%s other\n' "${OPEN}" "${CLOSE}" | stage "doc.txt"
+  git -C "${REPO}" commit -q -m "doc"
+  printf 'title\n%s HEAD\nmine\n%s other\n' "${OPEN}" "${CLOSE}" | stage "doc.txt"
+  run bash "${HOOK}"
+  assert_success
+
+  printf 'title\n%s HEAD\nmine\n%s other\n%s new\n' "${OPEN}" "${CLOSE}" "${OPEN}" | stage "doc.txt"
+  run bash "${HOOK}"
+  assert_failure
+  assert_output --partial "doc.txt:5"
+  refute_output --partial "doc.txt:2"
+}
+
+@test "pre-commit accepts markers a merge brings from the other branch, not new ones" {
+  git -C "${REPO}" checkout -q -b other
+  printf '%s HEAD\nmine\n%s other\n' "${OPEN}" "${CLOSE}" | stage "doc.txt"
+  git -C "${REPO}" commit -q -m "doc"
+  git -C "${REPO}" checkout -q -
+  printf 'x\n' | stage "x.txt"
+  git -C "${REPO}" commit -q -m "x"
+  git -C "${REPO}" merge -q --no-commit --no-ff other
+  run bash "${HOOK}"
+  assert_success
+
+  printf '%s HEAD\n' "${OPEN}" | stage "x.txt"
+  run bash "${HOOK}"
+  assert_failure
+  assert_output --partial "x.txt:1"
+  refute_output --partial "doc.txt"
+}
+
+@test "pre-commit follows the conflict-marker-size of a file" {
+  printf '*.rst conflict-marker-size=10\n' | stage ".gitattributes"
+  printf '%s seven\n' "${OPEN}" | stage "a.rst"
+  run bash "${HOOK}"
+  assert_success
+  printf '%s<<< ten\n' "${OPEN}" | stage "a.rst"
+  run bash "${HOOK}"
+  assert_failure
+  assert_output --partial "a.rst:1"
+}
+
+@test "pre-commit names the lines of a file with an odd name, in the first commit too" {
+  git init -q "${BATS_TEST_TMPDIR}/fresh"
+  cd "${BATS_TEST_TMPDIR}/fresh" || return 1
+  printf '%s HEAD\n' "${OPEN}" > 'a "b":2: [é].txt'
+  git add -A
+  run bash "${HOOK}"
+  assert_failure
+  assert_output --partial 'a "b":2: [é].txt:1'
+}

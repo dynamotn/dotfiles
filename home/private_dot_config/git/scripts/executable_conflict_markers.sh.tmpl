@@ -2,19 +2,21 @@
 # @file conflict_markers.sh
 # @brief Reject a commit that still has conflict markers
 # @description Run by the global `pre-commit` hook (`hook.conflict-markers` in the git
-# config). Reject a commit whose staged content still contains merge conflict
-# markers, and point at the exact lines. A file that carries markers on purpose,
-# such as a document explaining a conflict or a test fixture, opts out with the
-# `conflict-markers=allowed` gitattribute.
+# config). Reject a commit that adds merge conflict markers, and point at the
+# exact lines; those already committed, on either side of a merge, pass. The
+# `conflict-marker-size` gitattribute is honoured from 7 up. A file that carries
+# markers on purpose, such as a document explaining a conflict or a test
+# fixture, opts out with the `conflict-markers=allowed` gitattribute.
 {{ template "git/hooks/modern_bash.sh.tmpl" . }}
 . "{{ .chezmoi.sourceDir }}/../scripts/lib/dybatpho/init.sh" --modules array
 dybatpho::register_common_handlers
 
-# Only the opening, the base and the closing marker, anchored and at their exact
-# length. The `=======` separator is left out on purpose: it is a Setext heading
-# in Markdown and a divider comment nearly everywhere else, while no conflict
-# can exist without one of the three below.
-readonly MARKER_PATTERN='^(<{7}|\|{7}|>{7})( |$)'
+# Only the opening, the base and the closing marker. The `=======` separator is
+# left out on purpose: it is a Setext heading in Markdown and a divider comment
+# nearly everywhere else, while no conflict can exist without one of the three
+# below. Longer runs count too, for a larger conflict-marker-size: git decides
+# below which length is a marker in which file.
+readonly MARKER_PATTERN='^(<{7,}|\|{7,}|>{7,})( |$)'
 
 # A deletion leaves no content to check, and a rename reports its new path.
 staged=()
@@ -33,13 +35,26 @@ while IFS= read -r -d '' path \
 done < <(git check-attr -z conflict-markers -- "${staged[@]}")
 ((${#candidates[@]} > 0)) || exit 0
 
-# The index holds what the commit will record, so search that instead of the
-# diff hunks: `git diff -G` matches a hunk that *removes* a marker just as well
-# as one that adds it, and so rejected the very commit resolving the conflict.
+# git itself tells which lines the commit adds hold a marker of the size set
+# for the file. Lines a merge brings from the other branch are not new either.
+bases=(HEAD)
+! git rev-parse -q --verify MERGE_HEAD > /dev/null || bases+=(MERGE_HEAD)
+git rev-parse -q --verify HEAD > /dev/null || bases=("$(git hash-object -t tree /dev/null)")
+
 conflicts=()
-mapfile -t conflicts < <(
-  git grep --cached --no-color -I -n -E -e "${MARKER_PATTERN}" -- "${candidates[@]}" || true
-)
+while IFS= read -r -d '' path; do
+  declare -A added=()
+  for base in "${bases[@]}"; do
+    while IFS= read -r line; do
+      [[ "${line}" =~ :([0-9]+):\ leftover\ conflict\ marker ]] || continue
+      added["${BASH_REMATCH[1]}"]+=x
+    done < <(LC_ALL=C git diff --cached --no-ext-diff --no-color --check "${base}" -- ":(literal)${path}" || true)
+  done
+  while IFS= read -r line; do
+    seen="${added["${line%%:*}"]-}"
+    ((${#seen} < ${#bases[@]})) || conflicts+=("${path}:${line}")
+  done < <(git grep --cached --no-color -h -I -n -E -e "${MARKER_PATTERN}" -- ":(literal)${path}" || true)
+done < <(git grep --cached -z -l -I -E -e "${MARKER_PATTERN}" -- "${candidates[@]}" || true)
 
 if ((${#conflicts[@]} > 0)); then
   dybatpho::error "Unresolved merge conflicts at these lines:"
