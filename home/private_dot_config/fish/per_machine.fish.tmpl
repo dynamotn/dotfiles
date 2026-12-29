@@ -32,10 +32,14 @@ end
 {{- end }}
 
 {{- if eq .place "office" }}
-set -gx NODE_TLS_REJECT_UNAUTHORIZED 0
+{{-   if eq .chezmoi.os "linux" }}
 set -gx GRPC_DEFAULT_SSL_ROOTS_FILE_PATH /etc/ssl/certs/ca-certificates.crt
 set -gx REQUESTS_CA_BUNDLE /etc/ssl/certs/ca-certificates.crt
 set -gx NODE_EXTRA_CA_CERTS /etc/ssl/certs/ca-certificates.crt
+{{-   else }}
+# macOS keeps the enterprise certificate in the keychain, not in a bundle.
+set -gx NODE_USE_SYSTEM_CA 1
+{{-   end }}
 set -gx DENO_TLS_CA_STORE system
 set -gx UV_SYSTEM_CERTS true
 {{- end }}
