@@ -1,0 +1,10 @@
+{{- /*
+  Print the checkout of these dotfiles on this machine, which need not be
+  ~/Dotfiles: as `~/...` when it is under the home directory, whole otherwise.
+*/ -}}
+{{- $home := printf "%s/" .chezmoi.homeDir -}}
+{{- if hasPrefix $home .chezmoi.workingTree -}}
+~/{{ trimPrefix $home .chezmoi.workingTree }}
+{{- else -}}
+{{ .chezmoi.workingTree }}
+{{- end -}}

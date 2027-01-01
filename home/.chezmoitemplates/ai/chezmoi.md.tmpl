@@ -1,11 +1,11 @@
 # Chezmoi-managed home
 
 The dotfiles on this machine are managed by chezmoi, with its source in
-`~/Dotfiles`. Many paths under `$HOME` are therefore not ordinary files, and
+`{{ includeTemplate "system/checkout.tmpl" . }}`. Many paths under `$HOME` are therefore not ordinary files, and
 this holds no matter which repository the current task is about.
 
 - Never edit a chezmoi-managed file through its `$HOME` path. Edit the source
-  under `~/Dotfiles/home/` instead. An edit made in `$HOME` either writes
+  under `{{ includeTemplate "system/checkout.tmpl" . }}/home/` instead. An edit made in `$HOME` either writes
   straight into the source behind your back or is silently discarded on the
   next apply.
 - Check before touching a path under `$HOME`: `chezmoi managed` lists what is

@@ -36,8 +36,9 @@ function _render_settings {
   # which the next test checks, so adding a plugin needs no fixture edit.
   # The sandbox denyRead and denyWrite paths are absolute under the working
   # tree, which differs per checkout, so the repository path is normalized
-  # first.
-  jq -S --arg wt "${DOTFILES_DIR}" 'del(.enabledPlugins, .extraKnownMarketplaces)
+  # first, in the two rules on the hook sources too.
+  jq -S --arg wt "${DOTFILES_DIR}" --arg short "${DOTFILES_DIR/#"${DOTFILES_REAL_HOME}"/"~"}" 'del(.enabledPlugins, .extraKnownMarketplaces)
+    | .permissions.ask |= map(sub("^Edit[(]/?" + $short; "Edit(@DOTFILES@"))
     | .sandbox.filesystem.denyRead |= map(sub("^" + $wt; "@DOTFILES@"))
     | .sandbox.filesystem.denyWrite |= map(sub("^" + $wt; "@DOTFILES@"))' "${out}" > "${out}.sorted"
   diff "${out}.sorted" "${EXPECTED}" \

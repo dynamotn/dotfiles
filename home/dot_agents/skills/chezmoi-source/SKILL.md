@@ -1,12 +1,13 @@
 ---
 name: chezmoi-source
-description: Use when adding, renaming, or editing a dotfile on this machine - maps a $HOME path to its chezmoi source file under ~/Dotfiles/home, explains the dot_/private_/executable_/symlink_/encrypted_/.tmpl naming, and the diff-before-apply rule.
+description: Use when adding, renaming, or editing a dotfile on this machine - maps a $HOME path to its chezmoi source file in the dotfiles checkout, explains the dot_/private_/executable_/symlink_/encrypted_/.tmpl naming, and the diff-before-apply rule.
 ---
 
 # Editing dotfiles through chezmoi
 
-`$HOME` on this machine is rendered by chezmoi from `~/Dotfiles/home`
-(`.chezmoiroot` points there) in `mode: symlink`. Many files under `$HOME`
+`$HOME` on this machine is rendered by chezmoi from the `home/` of the
+dotfiles checkout (`chezmoi source-path` prints where it is; not every
+machine has it at `~/Dotfiles`) in `mode: symlink`. Many files under `$HOME`
 are symlinks back into that tree, so an edit "in place" silently changes the
 repo without review. Always edit the source.
 
@@ -61,10 +62,10 @@ Shared text lives in `home/.chezmoitemplates/` and is included with
 (`CLAUDE.md.tmpl`, `AGENTS.md.tmpl`) are thin wrappers around
 `home/.chezmoitemplates/ai/`; change the partial, not the wrapper.
 
-Check a template renders before committing:
+Check a template renders before committing, from the root of the checkout:
 
 ```bash
-chezmoi execute-template --source ~/Dotfiles --file home/path/to/file.tmpl
+chezmoi execute-template --source . --file home/path/to/file.tmpl
 ```
 
 ## Preview, never apply

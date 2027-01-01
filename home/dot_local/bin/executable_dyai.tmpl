@@ -4,4 +4,6 @@
 # @description dyai lives in scripts/lib/dyai (gitlab.com/dynamo-tools/dyai);
 # this wrapper only shares the dybatpho the dotfiles already vendor with it.
 export DYBATPHO_DIR="{{ .chezmoi.sourceDir }}/../scripts/lib/dybatpho"
+# Where the audit finds the secrets/ it hides from an MCP server.
+export DYAI_DOTFILES_DIR="{{ .chezmoi.workingTree }}"
 exec {{ .bash }} "{{ .chezmoi.sourceDir }}/../scripts/lib/dyai/bin/dyai" "$@"

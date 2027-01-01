@@ -227,8 +227,8 @@
       "Bash(rtk git branch --show-current)"
     ],
     "ask": [
-      "Edit(~/Dotfiles/scripts/lib/**)",
-      "Edit(~/Dotfiles/scripts/*.sh)",
+      "Edit(@DOTFILES@/scripts/lib/**)",
+      "Edit(@DOTFILES@/scripts/*.sh)",
       "Bash(git wt *)",
       "Bash(rtk git wt *)",
       "Bash(git push)",

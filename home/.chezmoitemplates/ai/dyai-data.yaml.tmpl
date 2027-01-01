@@ -163,8 +163,11 @@ policy:
       # Every hook, git hook and dyai-guard sources these outside the sandbox,
       # and the sandbox only stops a shell command from changing them. A
       # worktree of the repository is not covered: nothing sources it.
-      - "Edit(~/Dotfiles/scripts/lib/**)"
-      - "Edit(~/Dotfiles/scripts/*.sh)"
+      # Claude reads a rule starting with one slash as relative to its settings.
+      {{- $checkout := includeTemplate "system/checkout.tmpl" . }}
+      {{- if hasPrefix "/" $checkout }}{{ $checkout = printf "/%s" $checkout }}{{ end }}
+      - {{ printf "Edit(%s/scripts/lib/**)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/*.sh)" $checkout | quote }}
       # Creating a worktree cannot run sandboxed: checkout writes the .age
       # files, secrets/ and .gitmodules the sandbox fences off. It asks, as a
       # repository the agent wrote itself can still make git reach the network
