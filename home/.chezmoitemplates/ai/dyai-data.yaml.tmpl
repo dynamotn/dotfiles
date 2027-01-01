@@ -184,8 +184,15 @@ policy:
       # Run unsandboxed too: bats and the eval fixtures, then what prek and
       # mise read on a commit or a task in that checkout.
       - {{ printf "Edit(%s/scripts/lib/*/test/**)" $checkout | quote }}
-      - {{ printf "Edit(%s/scripts/lib/*/.pre-commit-config.yaml)" $checkout | quote }}
-      - {{ printf "Edit(%s/scripts/lib/*/.mise.toml)" $checkout | quote }}
+      # By extension, as each tool takes several names (prek.toml, mise.toml,
+      # mise.local.toml, .pre-commit-config.yml), also for a file not there yet.
+      - {{ printf "Edit(%s/scripts/lib/*/*.toml)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/*.yaml)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/*.yml)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/.tool-versions)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/.config/**)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/.mise/**)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/mise/**)" $checkout | quote }}
       - {{ printf "Edit(%s/scripts/*.sh)" $checkout | quote }}
       # Creating a worktree cannot run sandboxed: checkout writes the .age
       # files, secrets/ and .gitmodules the sandbox fences off. It asks, as a
