@@ -31,7 +31,7 @@ function _render {
   _render private_dot_config/zellij/layouts/dot.kdl.tmpl "${HOME}/src/dots"
   assert_output --partial 'cwd="~/src/dots/silos/neovim"'
   _render .chezmoitemplates/ai/dyai-data.yaml.tmpl "${HOME}/src/dots"
-  assert_output --partial '"Edit(~/src/dots/scripts/lib/**)"'
+  assert_output --partial '"Edit(~/src/dots/scripts/lib/*/lib/**)"'
   _render .chezmoitemplates/ai/dyai-data.yaml.tmpl /opt/dots
   assert_output --partial '"Edit(//opt/dots/scripts/*.sh)"'
   _render dot_local/bin/executable_dyai.tmpl /opt/dots
