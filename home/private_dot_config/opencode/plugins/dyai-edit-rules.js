@@ -19,11 +19,13 @@ const spellings = (path) => {
 const rewrite = (path, action, worktree) => {
   const fixed = path.split("*")[0];
   // In a repository below the folder of the rule, what is left of the rule
-  // covers its files. The worktrees are where agents work: not asked about.
-  const below = `${worktree}/`.startsWith(fixed) && path !== fixed;
-  if (below && !(action === "ask" && worktree.slice(fixed.length).includes(".worktrees/"))) {
+  // covers its files.
+  if (`${worktree}/`.startsWith(fixed) && path !== fixed) {
+    const rest = path.slice(fixed.length);
+    // The worktrees are where agents work: asked about only outside their own.
+    if (action === "ask" && worktree.slice(fixed.length).includes(".worktrees/")) return `../${rest}`;
     // "*" is the key of the default, which comes first.
-    return path.slice(fixed.length).replace(/^\*$/, "**");
+    return rest === "*" ? "**" : rest;
   }
   return relative(worktree, path);
 };

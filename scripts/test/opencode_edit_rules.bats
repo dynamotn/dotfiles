@@ -50,6 +50,7 @@ function _verdict {
   _verdict allow "${HOME}/dots/.worktrees/x" "${HOME}/dots/.worktrees/x/scripts/lib/a.sh"
   _verdict ask "${HOME}/dots/.worktrees/x" "${HOME}/dots/scripts/lib/a.sh"
   _verdict allow "${HOME}/dots/scripts/lib/sub/.worktrees/x" "${HOME}/dots/scripts/lib/sub/.worktrees/x/a.py"
+  _verdict ask "${HOME}/dots/scripts/lib/sub/.worktrees/x" "${HOME}/dots/scripts/lib/sub/a.py"
   _verdict allow "${HOME}/a/b" "${HOME}/a/b/.ssh/known"
 }
 
