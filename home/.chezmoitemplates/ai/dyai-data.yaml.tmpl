@@ -181,6 +181,11 @@ policy:
       - {{ printf "Edit(%s/scripts/lib/*/schemas/**)" $checkout | quote }}
       - {{ printf "Edit(%s/scripts/lib/*/skills/**)" $checkout | quote }}
       - {{ printf "Edit(%s/scripts/lib/*/web/**)" $checkout | quote }}
+      # Run unsandboxed too: bats and the eval fixtures, then what prek and
+      # mise read on a commit or a task in that checkout.
+      - {{ printf "Edit(%s/scripts/lib/*/test/**)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/.pre-commit-config.yaml)" $checkout | quote }}
+      - {{ printf "Edit(%s/scripts/lib/*/.mise.toml)" $checkout | quote }}
       - {{ printf "Edit(%s/scripts/*.sh)" $checkout | quote }}
       # Creating a worktree cannot run sandboxed: checkout writes the .age
       # files, secrets/ and .gitmodules the sandbox fences off. It asks, as a
@@ -359,6 +364,10 @@ policy:
       - "Bash(rtk git -C * commit *--no-g*)"
       - "Bash(git -C * commit *--no-veri*)"
       - "Bash(rtk git -C * commit *--no-veri*)"
+      - "Bash(git -C * commit -n *)"
+      - "Bash(rtk git -C * commit -n *)"
+      - "Bash(git -C * commit * -n *)"
+      - "Bash(rtk git -C * commit * -n *)"
       - "Bash(git -C * -c commit.gpgsign=false *)"
       - "Bash(rtk git -C * -c commit.gpgsign=false *)"
       # Claude allows `git log *`, and --output would write a file of the
