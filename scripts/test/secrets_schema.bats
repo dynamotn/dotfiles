@@ -1,3 +1,4 @@
+# dyshellint disable=SC2154 DOTFILES_DIR and BATS_TEST_TMPDIR come from bats and test_helper
 setup() {
   load test_helper
   SCHEMA_DIR="${DOTFILES_DIR}/schemas/secrets"
@@ -152,6 +153,13 @@ function _validate {
 # ---------------------------------------------------------------------------
 # ssh.yaml
 # ---------------------------------------------------------------------------
+
+@test "the ssh schema takes a machine whose keys are all revoked" {
+  _require_ys
+  printf 'hosts:\n  - {host: a, hostname: a.example, user: me, identities: %s}\n' '[]' \
+    > "${BATS_TEST_TMPDIR}/ssh.yaml"
+  _validate "${SCHEMA_DIR}/ssh.schema.yaml" "${BATS_TEST_TMPDIR}/ssh.yaml"
+}
 
 @test "secrets/enterprise-F1/ssh.yaml conforms to schema" {
   _require_ys

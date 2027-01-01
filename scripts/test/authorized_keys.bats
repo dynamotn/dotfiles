@@ -46,6 +46,10 @@ function _render {
   assert_output 'ssh-ed25519 MANAGED'
   _render revoked true '[]'
   assert_output ''
+  # One owner listing the machine is enough, whatever the next one says.
+  echo '{"hosts": []}' > "${BATS_TEST_TMPDIR}/hosts/enterprise-F1.yaml"
+  _render listed true '["F1"]'
+  assert_output 'ssh-ed25519 MANAGED'
 }
 
 @test "authorized_keys creates nothing where there is no file and no key" {

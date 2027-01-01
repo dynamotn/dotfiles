@@ -21,7 +21,8 @@
 {{- /*
   An empty result removes the file. A machine the secrets do not list, or that
   decrypts none, keeps the keys it has, or nobody could log in to it again;
-  one listed without a key still loses them.
+  one listed without a key still loses them. So to revoke the last key, empty
+  `identities`; deleting the entry would keep it.
 */ -}}
 {{- $current := joinPath .chezmoi.homeDir ".ssh/authorized_keys" -}}
 {{- if and (not $listed) (stat $current) -}}
