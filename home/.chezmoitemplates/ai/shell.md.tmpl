@@ -15,6 +15,11 @@ share syntax, so always be explicit about which one a command is written for.
   `diff`, `curl`, `gh` and test runners. Pipe into `| cat` when the exact
   output matters, such as a patch to apply or a format to parse. Write
   `sudo -- <cmd>`: it turns `sudo ls` into `sudo rtk ls`.
+- Never type `rtk proxy <cmd>` or `rtk run <cmd>`, whatever rtk's own notes
+  suggest: each one stops for the user's approval. Its output is the complete
+  result; when it truly is unusable, run the command again with
+  `RTK_DISABLED=1` in front (`RTK_DISABLED=1 grep -n foo file`), or for git
+  with `| cat`, and read a file with the file tool instead of `cat` or `sed`.
 - A `cd` does not carry over between separate commands. Use absolute paths, or
   chain the `cd` into the same command.
 - Run a command inside the agent's sandbox, and turn the sandbox off only
