@@ -36,6 +36,10 @@ function _render {
   assert_output --partial '"Edit(//opt/dots/scripts/*.sh)"'
   _render dot_local/bin/executable_dyai.tmpl /opt/dots
   assert_output --partial 'DYAI_DOTFILES_DIR="/opt/dots"'
+  # The hook calls dyai's library itself, past the wrapper.
+  _render .chezmoiscripts/run_onchange_after_03-setup-ai.sh.tmpl /opt/dots
+  assert_output --partial 'export DYAI_DOTFILES_DIR="/opt/dots"
+dyai::install'
 }
 
 @test "nothing applied to a home names ~/Dotfiles" {
