@@ -73,3 +73,21 @@ prefer-no-csd
 hotkey-overlay {
   skip-at-startup
 }
+
+// Screen sharing
+// Notifications are drawn as black boxes in a screencast
+layer-rule {
+  match namespace="^noctalia-notification$"
+  block-out-from "screencast"
+}
+// A window shared on its own turns red
+window-rule {
+  match is-window-cast-target=true
+  focus-ring {
+    active-gradient from="{{ $theme.red }}" to="{{ $theme.maroon }}" angle=45
+  }
+  shadow {
+    color "{{ $theme.red }}70"
+    inactive-color "{{ $theme.red }}70"
+  }
+}

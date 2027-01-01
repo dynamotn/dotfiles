@@ -6,6 +6,8 @@ hl.layer_rule({
   ignore_alpha = 0.5,
   no_anim = true,
 })
+-- Notifications are drawn as black boxes in a screen share, and in a screenshot
+hl.layer_rule({ match = { namespace = "^noctalia-notification$" }, no_screen_share = true })
 
 -- Common --
 -- Floating
