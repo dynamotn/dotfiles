@@ -1,14 +1,29 @@
+{{- $owners := list }}
 {{- if .decryptPersonal }}
-{{-   $file := printf "../secrets/data/%s/ssh.yaml.age" "personal" | joinPath .chezmoi.sourceDir }}
-{{-   if stat $file }}
-{{-     $ssh := include $file | decrypt | fromYaml }}
-{{-     merge $ssh . | includeTemplate "ssh/authorized.txt.tmpl" }}
-{{-   end }}
-{{- end -}}
+{{-   $owners = append $owners "personal" }}
+{{- end }}
 {{- range .decryptEnterprise }}
-{{-   $file := printf "../secrets/data/enterprise-%s/ssh.yaml.age" . | joinPath $.chezmoi.sourceDir }}
+{{-   $owners = append $owners (printf "enterprise-%s" .) }}
+{{- end }}
+{{- $listed := false }}
+{{- range $owners }}
+{{-   $file := printf "../secrets/data/%s/ssh.yaml.age" . | joinPath $.chezmoi.sourceDir }}
 {{-   if stat $file }}
 {{-     $ssh := include $file | decrypt | fromYaml }}
+{{-     range $ssh.hosts }}
+{{-       if eq $.code .host }}
+{{-         $listed = true }}
+{{-       end }}
+{{-     end }}
 {{-     merge $ssh $ | includeTemplate "ssh/authorized.txt.tmpl" }}
 {{-   end }}
+{{- end -}}
+{{- /*
+  An empty result removes the file. A machine the secrets do not list, or that
+  decrypts none, keeps the keys it has, or nobody could log in to it again;
+  one listed without a key still loses them.
+*/ -}}
+{{- $current := joinPath .chezmoi.homeDir ".ssh/authorized_keys" -}}
+{{- if and (not $listed) (stat $current) -}}
+{{- include $current -}}
 {{- end -}}
