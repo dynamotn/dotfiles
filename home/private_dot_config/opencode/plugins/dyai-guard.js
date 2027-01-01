@@ -5,7 +5,12 @@
 export const DyaiGuard = async ({ $, directory }) => ({
   "tool.execute.before": async (input, output) => {
     if (input?.tool !== "bash" || typeof output?.args?.command !== "string") return;
-    const hook = JSON.stringify({ tool_input: { command: output.args.command }, cwd: directory });
+    // The directory the call itself names, when it names one: the guard
+    // judges a push or a removal there, not in the session's directory.
+    const hook = JSON.stringify({
+      tool_input: { command: output.args.command, workdir: output.args.workdir ?? null },
+      cwd: directory,
+    });
     // A guard that is missing or answers nonsense refuses the command: a
     // guard that fails open is switched off without anyone being told.
     const broken = (why) => new Error(`dyai-guard ${why}; refusing the command`);

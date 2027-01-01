@@ -194,16 +194,9 @@ policy:
       - {{ printf "Edit(%s/scripts/lib/*/.mise/**)" $checkout | quote }}
       - {{ printf "Edit(%s/scripts/lib/*/mise/**)" $checkout | quote }}
       - {{ printf "Edit(%s/scripts/*.sh)" $checkout | quote }}
-      # Creating a worktree cannot run sandboxed: checkout writes the .age
-      # files, secrets/ and .gitmodules the sandbox fences off. It asks, as a
-      # repository the agent wrote itself can still make git reach the network
-      # or change its config between the checks of git-wt and their use.
-      - "Bash(git wt *)"
-      - "Bash(rtk git wt *)"
-      - "Bash(git push)"
-      - "Bash(git push:*)"
-      - "Bash(rtk git push)"
-      - "Bash(rtk git push *)"
+      # No rule for `git wt` (git-wt refuses a repository that could run a
+      # program) nor for `git push`: dyai-guard judges each push, and asks
+      # about one that forces, deletes, tags or reaches a protected branch.
       - "Bash(git reset --hard:*)"
       - "Bash(rtk git reset --hard:*)"
       - "Bash(git clean *)"

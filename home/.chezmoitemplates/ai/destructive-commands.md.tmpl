@@ -12,10 +12,13 @@ a destructive one can cost the whole machine.
 - Discarding work in git: `reset --hard`, `restore`/`checkout --` over
   uncommitted changes, `clean -fdx`, `branch -D`, `tag -d`, `stash drop`,
   `stash clear`, and any rebase or history rewrite of already-pushed commits.
-- Changing shared state: any `git push` to any remote and any branch,
-  including a new branch and including at the end of a finished task, as well
-  as deleting a remote branch, merging, and creating remote tags or releases.
-  Finish with local commits and let the user push.
+- Changing shared state: a `git push` that forces, deletes a remote branch,
+  sends a tag, or lands on `main`, `master` or the default branch, as well as
+  merging and creating remote releases. Pushing a task's own branch to its
+  named remote needs no asking, when the task or the user calls for a push:
+  `dyai-guard` checks every push and stops the others. Write it alone on its
+  line, as `git push --no-follow-tags -u origin <branch>`. Otherwise finish
+  with local commits.
 - Anything system-wide: `sudo`, installing or removing packages with
   `emerge`, `pacman`, `paru`, `apt` or `brew`, `systemctl`
   enable/disable/start/stop, writing under `/etc`, and changing ownership or

@@ -10,7 +10,7 @@ These rules apply whenever an AI agent works with git in any repository.
   own. Otherwise use `git worktree add .worktrees/<name>` from the main
   checkout.
 - Run `git wt <branch>` on its own, never chained after `cd` or `mkdir`:
-  alone it asks the user and runs outside the sandbox, while a chained one
+  alone it runs outside the sandbox, while a chained one
   runs inside it and fails on the secret files it cannot write.
 - A new worktree checks out on its own every submodule the main checkout
   has, borrowing its objects (a global post-checkout hook), except one marked
