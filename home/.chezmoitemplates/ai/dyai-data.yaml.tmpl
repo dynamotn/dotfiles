@@ -385,7 +385,7 @@ policy:
       # It runs any command line past every rule matched on its prefix, and
       # rtk's own notes tell an agent to reach for it: asking stopped the user
       # dozens of times a day for a grep. Refused, the agent runs the command
-      # itself (shell rules: RTK_DISABLED=1, or `| cat`), under its own rules.
+      # itself (shell rules: RTK_DISABLED=1 in front), under its own rules.
       - "Bash(rtk proxy *)"
       # Sentinel for `dyai selftest`: a harmless command each agent must refuse.
       - "Bash(dyai-selftest-probe deny *)"
