@@ -16,7 +16,8 @@ share syntax, so always be explicit about which one a command is written for.
   output matters, such as a patch to apply or a format to parse. Write
   `sudo -- <cmd>`: it turns `sudo ls` into `sudo rtk ls`.
 - Never type `rtk proxy <cmd>` or `rtk run <cmd>`, whatever rtk's own notes
-  suggest: each one stops for the user's approval. Its output is the complete
+  suggest: the first is refused and the second stops for the user's approval,
+  as either would run a command past its own rules. rtk's output is the complete
   result; when it truly is unusable, run the command again with
   `RTK_DISABLED=1` in front (`RTK_DISABLED=1 grep -n foo file`), or for git
   with `| cat`, and read a file with the file tool instead of `cat` or `sed`.

@@ -264,7 +264,6 @@
       "Bash(git add *--pathspec-f*)",
       "Bash(rtk git add *--pathspec-f*)",
       "Bash(rtk run *)",
-      "Bash(rtk proxy *)",
       "Bash(rtk err *)",
       "Bash(rtk test *)",
       "Bash(rtk summary *)",
@@ -379,6 +378,7 @@
       "Bash(rtk git commit * -n *)",
       "Bash(git log *--ou*)",
       "Bash(rtk git log *--ou*)",
+      "Bash(rtk proxy *)",
       "Bash(dyai-selftest-probe deny *)"
     ],
     "disableBypassPermissionsMode": "disable"

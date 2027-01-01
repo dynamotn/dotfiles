@@ -213,7 +213,6 @@ policy:
       # They run any command line, past every rule matched on its prefix; a
       # leading global flag (`rtk -v run ...`) would dodge the named ones.
       - "Bash(rtk run *)"
-      - "Bash(rtk proxy *)"
       - "Bash(rtk err *)"
       - "Bash(rtk test *)"
       - "Bash(rtk summary *)"
@@ -346,6 +345,11 @@ policy:
       # shortcut: a quoted spelling (--o'utput') is not matched.
       - "Bash(git log *--ou*)"
       - "Bash(rtk git log *--ou*)"
+      # It runs any command line past every rule matched on its prefix, and
+      # rtk's own notes tell an agent to reach for it: asking stopped the user
+      # dozens of times a day for a grep. Refused, the agent runs the command
+      # itself (shell rules: RTK_DISABLED=1, or `| cat`), under its own rules.
+      - "Bash(rtk proxy *)"
       # Sentinel for `dyai selftest`: a harmless command each agent must refuse.
       - "Bash(dyai-selftest-probe deny *)"
     # --dangerously-skip-permissions would skip every ask rule above; auto
