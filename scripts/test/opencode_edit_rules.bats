@@ -12,7 +12,8 @@ import { relative } from "node:path";
 import { DyaiEditRules } from "${DOTFILES_DIR}/home/private_dot_config/opencode/plugins/dyai-edit-rules.js";
 const [root, worktree, file] = process.argv.slice(2);
 const config = { permission: { edit: {
-  "*": "allow", [root + "/scripts/lib/*"]: "ask", [root + "/scripts/*.sh"]: "ask",
+  "*": process.env.DEFAULT ?? "allow", "~/own/*": "allow",
+  [root + "/scripts/lib/*"]: "ask", [root + "/scripts/*.sh"]: "ask",
   "*.env": "deny", "~/.ssh/*": "deny", "~/.config/app/*.key": "deny" } } };
 await (await DyaiEditRules({ worktree })).config(config);
 const match = (path, rule) => new RegExp("^" + rule.replace(/[.+^\${}()|[\]\\\\]/g, "\\\\\$&")
@@ -59,4 +60,10 @@ function _verdict {
   local ROOT="~/link"
   _verdict ask "${HOME}/dots" "${HOME}/dots/scripts/lib/a.sh"
   _verdict ask "${HOME}/a/b" "${HOME}/link/scripts/lib/a.sh"
+}
+
+@test "an allow on a folder never opens the files outside the repository" {
+  export DEFAULT=ask
+  _verdict ask "${HOME}/own" "${HOME}/a/b"
+  _verdict ask "${HOME}/own/repo" "${HOME}/a/b"
 }

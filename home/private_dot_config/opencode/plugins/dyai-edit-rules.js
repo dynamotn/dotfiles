@@ -36,7 +36,9 @@ export const DyaiEditRules = async ({ worktree }) => ({
     if (!edit || typeof edit !== "object") return;
     const rules = Object.entries(edit).flatMap(([pattern, action]) => {
       const path = pattern.replace(/^~(?=\/)/, homedir());
-      if (!path.startsWith("/")) return [[pattern, action]];
+      // An allow is left as it is: written again inside its folder, it would
+      // match the files outside the repository too.
+      if (!path.startsWith("/") || action === "allow") return [[pattern, action]];
       return spellings(path).map((spelling) => [rewrite(spelling, action, worktree), action]);
     });
     // A key set twice would stay at its first place, before rules it must beat.
